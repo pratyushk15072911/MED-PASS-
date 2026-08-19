@@ -1,0 +1,320 @@
+import React, { useState, useEffect } from 'react';
+import {
+  AppScreen,
+  PatientProfile,
+  Medication,
+  Allergy,
+  MedicationHistoryItem,
+  ClinicalDocument,
+  AuditLogEvent,
+  VitalRecord,
+} from './types';
+import {
+  PATIENTS,
+  INITIAL_MEDICATIONS,
+  INITIAL_ALLERGIES,
+  MEDICATION_HISTORY,
+  CLINICAL_DOCUMENTS,
+  AUDIT_LOGS,
+  INITIAL_VITALS,
+} from './data/mockData';
+import { NavigationHeader } from './components/NavigationHeader';
+import { DoctorClinicalDashboard } from './components/screens/DoctorClinicalDashboard';
+import { PatientHealthWallet } from './components/screens/PatientHealthWallet';
+import { MobileWalletSimulator } from './components/screens/MobileWalletSimulator';
+import { AllergiesWarningsView } from './components/screens/AllergiesWarningsView';
+import { ActiveMedicationsView } from './components/screens/ActiveMedicationsView';
+import { DocumentDigitizationView } from './components/screens/DocumentDigitizationView';
+import { PrivacyAuditLogsView } from './components/screens/PrivacyAuditLogsView';
+import { ClinicalOnboardingView } from './components/screens/ClinicalOnboardingView';
+import { ContraindicationModal } from './components/modals/ContraindicationModal';
+import { DocumentViewerModal } from './components/modals/DocumentViewerModal';
+import { EmergencyCardModal } from './components/modals/EmergencyCardModal';
+import { AddRecordModal } from './components/modals/AddRecordModal';
+import { QRCodeModal } from './components/modals/QRCodeModal';
+import { ExportPDFModal } from './components/modals/ExportPDFModal';
+
+export const App: React.FC = () => {
+  // Navigation State
+  const [currentScreen, setCurrentScreen] = useState<AppScreen>('clinical-reader');
+
+  // Patients State
+  const [allPatients, setAllPatients] = useState<PatientProfile[]>(PATIENTS);
+  const [currentPatient, setCurrentPatient] = useState<PatientProfile>(PATIENTS[0]);
+
+  // Clinical Data State
+  const [medications, setMedications] = useState<Medication[]>(INITIAL_MEDICATIONS);
+  const [allergies, setAllergies] = useState<Allergy[]>(INITIAL_ALLERGIES);
+  const [history, setHistory] = useState<MedicationHistoryItem[]>(MEDICATION_HISTORY);
+  const [documents, setDocuments] = useState<ClinicalDocument[]>(CLINICAL_DOCUMENTS);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEvent[]>(AUDIT_LOGS);
+  const [vitals] = useState<VitalRecord>(INITIAL_VITALS);
+
+  // CDSS Alert State
+  const [hasContraindication, setHasContraindication] = useState(true);
+
+  // Ephemeral Session Timer (15 minutes = 900 seconds)
+  const [sessionTimeLeft, setSessionTimeLeft] = useState(868); // ~14m 28s initial
+
+  // Rotating 6-Digit Handshake Access Code
+  const [sessionCode, setSessionCode] = useState('847291');
+  const [codeTimer, setCodeTimer] = useState(525); // 08:45
+
+  // Modals
+  const [isContraindicationOpen, setIsContraindicationOpen] = useState(false);
+  const [selectedDocument, setSelectedDocument] = useState<ClinicalDocument | null>(null);
+  const [isEmergencyCardOpen, setIsEmergencyCardOpen] = useState(false);
+  const [isAddRecordOpen, setIsAddRecordOpen] = useState(false);
+  const [isQRModalOpen, setIsQRModalOpen] = useState(false);
+  const [isExportPDFOpen, setIsExportPDFOpen] = useState(false);
+
+  // Countdown timer effect for clinical reader session
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSessionTimeLeft((prev) => (prev > 0 ? prev - 1 : 900));
+      setCodeTimer((prev) => (prev > 0 ? prev - 1 : 600));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleRegenerateCode = () => {
+    const random6 = Math.floor(100000 + Math.random() * 900000).toString();
+    setSessionCode(random6);
+    setCodeTimer(600);
+  };
+
+  const handleResetSession = () => {
+    setSessionTimeLeft(900);
+  };
+
+  const handleCompleteSession = () => {
+    // Add audit log for completed session
+    const newLog: AuditLogEvent = {
+      id: `log-${Date.now()}`,
+      eventType: 'CLINICAL REVIEW',
+      accessorName: 'Dr. Sarah Jenkins',
+      facilityLocation: 'St. Mary’s General Hospital',
+      timestamp: `JUST NOW • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+      sessionDuration: `${Math.floor((900 - sessionTimeLeft) / 60)}m ${(900 - sessionTimeLeft) % 60}s`,
+      dataAccessed: ['Prescriptions', 'Allergies', 'Vitals', 'History Timeline'],
+      securityStatus: 'RAM Purged Successfully',
+      securityDetail: 'Protocol 7 zero-residual memory wipe confirmed',
+    };
+    setAuditLogs([newLog, ...auditLogs]);
+    alert('Consultation Completed! Cryptographic keys revoked. Browser RAM purged with zero residual.');
+    setSessionTimeLeft(900);
+    setCurrentScreen('privacy-audit-logs');
+  };
+
+  const handleSelectAlternativeMed = (altMedName: string, dosage: string) => {
+    // Replace Amoxicillin with the selected alternative (e.g. Azithromycin)
+    setMedications((prev) =>
+      prev.map((m) =>
+        m.name.includes('Amoxicillin')
+          ? {
+              ...m,
+              name: altMedName.split(' ')[0],
+              genericName: altMedName,
+              dosage: dosage.split(' ')[0],
+              category: 'Non-Beta-Lactam Antibiotic',
+              instructions: dosage,
+              tierLabel: 'Gold Tier Verified',
+            }
+          : m
+      )
+    );
+    setHasContraindication(false);
+    alert(`Swapped prescription to ${altMedName}. Contraindication resolved!`);
+  };
+
+  const handleAddMedication = (newMed: Medication) => {
+    setMedications([newMed, ...medications]);
+  };
+
+  const handleAddAllergy = (newAlg: Allergy) => {
+    setAllergies([newAlg, ...allergies]);
+  };
+
+  const handleAddDocument = (newDoc: ClinicalDocument) => {
+    setDocuments([newDoc, ...documents]);
+  };
+
+  const handleNavigateSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f4faff] text-[#001f2a] flex flex-col font-sans selection:bg-[#004f45]/20 selection:text-[#004f45]">
+      {/* Global Navigation Bar */}
+      <NavigationHeader
+        currentScreen={currentScreen}
+        onSelectScreen={setCurrentScreen}
+        currentPatient={currentPatient}
+        allPatients={allPatients}
+        onSelectPatient={setCurrentPatient}
+        sessionTimeLeft={sessionTimeLeft}
+        onResetSession={handleResetSession}
+        onOpenAddModal={() => setIsAddRecordOpen(true)}
+        onOpenExportModal={() => setIsExportPDFOpen(true)}
+        onOpenEmergencyCard={() => setIsEmergencyCardOpen(true)}
+        hasContraindication={hasContraindication}
+        onOpenContraindication={() => setIsContraindicationOpen(true)}
+      />
+
+      {/* Main Screen Content Viewport */}
+      <main className="flex-1">
+        {currentScreen === 'clinical-reader' && (
+          <DoctorClinicalDashboard
+            patient={currentPatient}
+            medications={medications}
+            allergies={allergies}
+            history={history}
+            vitals={vitals}
+            documents={documents}
+            sessionTimeLeft={sessionTimeLeft}
+            hasContraindication={hasContraindication}
+            onAcknowledgeContraindication={() => setHasContraindication(false)}
+            onViewAlternatives={() => setIsContraindicationOpen(true)}
+            onCompleteSession={handleCompleteSession}
+            onOpenDocument={(doc) => setSelectedDocument(doc)}
+            onNavigateSection={handleNavigateSection}
+            onAddRecord={() => setIsAddRecordOpen(true)}
+          />
+        )}
+
+        {currentScreen === 'health-passport' && (
+          <PatientHealthWallet
+            patient={currentPatient}
+            allPatients={allPatients}
+            onSelectPatient={setCurrentPatient}
+            medications={medications}
+            allergies={allergies}
+            documents={documents}
+            auditLogs={auditLogs}
+            onOpenAddModal={() => setIsAddRecordOpen(true)}
+            onOpenDocument={(doc) => setSelectedDocument(doc)}
+            onOpenQRModal={() => setIsQRModalOpen(true)}
+            onOpenEmergencyCard={() => setIsEmergencyCardOpen(true)}
+            onViewAllMeds={() => setCurrentScreen('active-medications')}
+            onViewAllAllergies={() => setCurrentScreen('allergies-warnings')}
+            onViewAllLogs={() => setCurrentScreen('privacy-audit-logs')}
+            onViewAllDocs={() => setCurrentScreen('document-digitization')}
+            sessionCode={sessionCode}
+            onRegenerateCode={handleRegenerateCode}
+            sessionSeconds={codeTimer}
+          />
+        )}
+
+        {currentScreen === 'mobile-wallet' && (
+          <MobileWalletSimulator
+            patient={currentPatient}
+            allPatients={allPatients}
+            onSelectPatient={setCurrentPatient}
+            medications={medications}
+            allergies={allergies}
+            documents={documents}
+            sessionCode={sessionCode}
+            onRegenerateCode={handleRegenerateCode}
+            onOpenQRModal={() => setIsQRModalOpen(true)}
+            onOpenEmergencyCard={() => setIsEmergencyCardOpen(true)}
+            onOpenAddModal={() => setIsAddRecordOpen(true)}
+            onOpenDocument={(doc) => setSelectedDocument(doc)}
+            onViewAllMeds={() => setCurrentScreen('active-medications')}
+            onViewAllAllergies={() => setCurrentScreen('allergies-warnings')}
+            onViewAllDocs={() => setCurrentScreen('document-digitization')}
+          />
+        )}
+
+        {currentScreen === 'active-medications' && (
+          <ActiveMedicationsView
+            medications={medications}
+            history={history}
+            patient={currentPatient}
+            onAddMedication={() => setIsAddRecordOpen(true)}
+            onOpenExportModal={() => setIsExportPDFOpen(true)}
+            hasContraindication={hasContraindication}
+            onOpenContraindication={() => setIsContraindicationOpen(true)}
+          />
+        )}
+
+        {currentScreen === 'allergies-warnings' && (
+          <AllergiesWarningsView
+            allergies={allergies}
+            patient={currentPatient}
+            onAddAllergy={() => setIsAddRecordOpen(true)}
+            onOpenContraindication={() => setIsContraindicationOpen(true)}
+            hasContraindication={hasContraindication}
+          />
+        )}
+
+        {currentScreen === 'document-digitization' && (
+          <DocumentDigitizationView
+            documents={documents}
+            patient={currentPatient}
+            onOpenDocument={(doc) => setSelectedDocument(doc)}
+            onAddDocument={handleAddDocument}
+          />
+        )}
+
+        {currentScreen === 'privacy-audit-logs' && (
+          <PrivacyAuditLogsView auditLogs={auditLogs} patient={currentPatient} />
+        )}
+
+        {currentScreen === 'clinical-onboarding' && (
+          <ClinicalOnboardingView onCompleteOnboarding={() => setCurrentScreen('clinical-reader')} />
+        )}
+      </main>
+
+      {/* Global Interactive Modals */}
+      <ContraindicationModal
+        isOpen={isContraindicationOpen}
+        onClose={() => setIsContraindicationOpen(false)}
+        onSelectAlternative={handleSelectAlternativeMed}
+      />
+
+      <DocumentViewerModal
+        isOpen={!!selectedDocument}
+        document={selectedDocument}
+        onClose={() => setSelectedDocument(null)}
+      />
+
+      <EmergencyCardModal
+        isOpen={isEmergencyCardOpen}
+        onClose={() => setIsEmergencyCardOpen(false)}
+        patient={currentPatient}
+        allergies={allergies}
+        medications={medications}
+      />
+
+      <AddRecordModal
+        isOpen={isAddRecordOpen}
+        onClose={() => setIsAddRecordOpen(false)}
+        patient={currentPatient}
+        onAddMedication={handleAddMedication}
+        onAddAllergy={handleAddAllergy}
+      />
+
+      <QRCodeModal
+        isOpen={isQRModalOpen}
+        onClose={() => setIsQRModalOpen(false)}
+        patient={currentPatient}
+        sessionCode={sessionCode}
+        onRegenerateCode={handleRegenerateCode}
+        sessionSeconds={codeTimer}
+      />
+
+      <ExportPDFModal
+        isOpen={isExportPDFOpen}
+        onClose={() => setIsExportPDFOpen(false)}
+        patient={currentPatient}
+        medications={medications}
+        allergies={allergies}
+        vitals={vitals}
+      />
+    </div>
+  );
+};
+export default App;
