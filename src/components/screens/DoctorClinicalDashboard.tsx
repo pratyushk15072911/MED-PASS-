@@ -9,6 +9,7 @@ import {
 } from '../../types';
 import { MedPassLogo, MedPassCrossIcon } from '../brand/MedPassLogo';
 import { CaduceusSymbol } from '../brand/CaduceusSymbol';
+import { SuperCrucialHUD } from '../clinical/SuperCrucialHUD';
 import {
   AlertTriangle,
   Lock,
@@ -79,6 +80,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
   const [activeQuickTab, setActiveQuickTab] = useState<'dashboard' | 'vitals' | 'medications' | 'timeline' | 'search'>(
     'dashboard'
   );
+  const [triageScope, setTriageScope] = useState<'all' | 'cardiac' | 'diabetes' | 'infection' | 'emergency'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchModal, setShowSearchModal] = useState(false);
 
@@ -94,6 +96,24 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
+
+  // Scoped 80/20 Filtered Medications
+  const scopedMedications = medications.filter((m) => {
+    if (triageScope === 'cardiac') return m.name.includes('Atorvastatin') || m.name.includes('Lisinopril');
+    if (triageScope === 'diabetes') return m.name.includes('Metformin') || m.name.includes('Lisinopril');
+    if (triageScope === 'infection') return m.name.includes('Amoxicillin') || m.category.includes('Antibiotic');
+    if (triageScope === 'emergency') return true;
+    return true;
+  });
+
+  // Scoped 80/20 Filtered Allergies (Severe always shown)
+  const scopedAllergies = allergies.filter((a) => {
+    if (triageScope === 'cardiac' || triageScope === 'infection' || triageScope === 'emergency') return true;
+    if (triageScope === 'diabetes') return a.severity === 'Severe';
+    return true;
+  });
+
+  const suppressedCount = medications.length - scopedMedications.length + (triageScope !== 'all' ? 3 : 0);
 
   const filteredHistory = searchQuery
     ? history.filter((h) => h.medication.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -120,15 +140,15 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-serif text-xl font-bold text-[#001f2a]">30-Second Clinical Reader</h1>
+                <h1 className="font-serif text-xl font-bold text-[#001f2a]">Doctor Visit Summary</h1>
                 <span className="bg-[#004f45]/10 text-[#004f45] border border-[#004f45]/30 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
-                  Doctor Fast-Triage
+                  Active Patient View
                 </span>
               </div>
               <p className="text-xs text-[#546067] flex items-center gap-2 mt-0.5">
-                <span>Attending: Dr. Sarah Jenkins (Cardiology)</span>
+                <span>Doctor: Dr. Sarah Jenkins (Heart Specialist)</span>
                 <span>•</span>
-                <span>Facility: St. Mary’s General Hospital</span>
+                <span>Hospital: St. Mary’s General Hospital</span>
               </p>
             </div>
           </div>
@@ -136,19 +156,31 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
           <div className="flex items-center gap-3">
             <div className="bg-[#e6f6ff] border border-[#c9e7f7] px-3.5 py-1.5 rounded-lg flex items-center gap-2 text-xs">
               <span className="w-2 h-2 rounded-full bg-[#10b981] animate-ping"></span>
-              <span className="font-mono text-[#004f45] font-bold">Session: {formatTimer(sessionTimeLeft)}</span>
+              <span className="text-[#004f45] font-bold">Time Left: {formatTimer(sessionTimeLeft)}</span>
             </div>
             <button
               onClick={onCompleteSession}
               className="bg-[#ba1a1a] hover:bg-[#93000a] text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-xs transition-colors"
             >
               <Lock className="w-3.5 h-3.5" />
-              <span>Complete Consultation & End Session</span>
+              <span>Finish Visit & Log Out</span>
             </button>
           </div>
         </div>
 
-        {/* CDSS Alert Banner */}
+        {/* Super Crucial Diagnostic Flight Deck & Bio-Telemetry HUD */}
+        <SuperCrucialHUD
+          patient={patient}
+          medications={medications}
+          allergies={allergies}
+          vitals={vitals}
+          triageScope={triageScope}
+          onSelectScope={setTriageScope}
+          hasContraindication={hasContraindication}
+          onViewAlternatives={onViewAlternatives}
+        />
+
+        {/* Alert Banner */}
         {hasContraindication && (
           <div
             id="contraindication-alert"
@@ -161,10 +193,10 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
               </div>
               <div>
                 <h2 className="font-serif font-bold text-sm text-[#93000a] tracking-wide uppercase">
-                  CONTRAINDICATION DETECTED
+                  Medicine Safety Warning
                 </h2>
                 <p className="text-xs text-[#410002] font-medium mt-0.5">
-                  Penicillin allergy (Severe Anaphylaxis) matches active Beta-Lactam prescription (Amoxicillin 500mg).
+                  Patient is allergic to Penicillin. Do not give Amoxicillin 500mg.
                 </p>
               </div>
             </div>
@@ -173,13 +205,13 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
                 onClick={onViewAlternatives}
                 className="text-xs font-bold text-[#ba1a1a] hover:underline uppercase tracking-wider bg-white/70 px-3 py-1.5 rounded-lg border border-[#ba1a1a]/30"
               >
-                View Alternatives
+                See Safe Medicines
               </button>
               <button
                 onClick={onAcknowledgeContraindication}
                 className="bg-[#ba1a1a] text-white hover:bg-[#93000a] px-3.5 py-1.5 text-xs font-bold transition-colors uppercase tracking-wider rounded-lg shadow-2xs"
               >
-                Acknowledge & Proceed
+                I Understand & Proceed
               </button>
             </div>
           </div>
@@ -221,7 +253,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
 
               {!collapsedSections.allergies && (
                 <div className="flex flex-col divide-y divide-[#c9e7f7]/60">
-                  {allergies.map((allergy) => (
+                  {scopedAllergies.map((allergy) => (
                     <div
                       key={allergy.id}
                       className="py-2.5 flex justify-between items-center px-1 hover:bg-[#f4faff] rounded transition-colors"
@@ -268,7 +300,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
                   <span className="p-1 bg-[#e6f6ff] text-[#004f45] rounded-md">
                     <Pill className="w-4 h-4" />
                   </span>
-                  Active Medications
+                  Active Medications ({scopedMedications.length})
                 </h3>
                 <button
                   onClick={() => toggleSection('medications')}
@@ -290,7 +322,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
 
               {!collapsedSections.medications && (
                 <div className="flex flex-col divide-y divide-[#c9e7f7]/60">
-                  {medications.map((med) => (
+                  {scopedMedications.map((med) => (
                     <div
                       key={med.id}
                       className="py-2.5 flex justify-between items-start px-1 hover:bg-[#f4faff] rounded transition-colors"
