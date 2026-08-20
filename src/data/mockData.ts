@@ -10,15 +10,15 @@ import {
 
 export const PATIENTS: PatientProfile[] = [
   {
-    id: 'patient-john',
-    name: 'John Doe',
+    id: 'patient-pratyush',
+    name: 'Pratyush Kumar',
     age: 48,
     gender: 'Male',
     bloodType: 'O-Negative',
-    relation: 'Myself (John)',
+    relation: 'Myself (Pratyush)',
     isOrganDonor: true,
     emergencyContact: {
-      name: 'Mary Doe',
+      name: 'Mary Kumar',
       phone: '+1 (555) 234-8901',
       relation: 'Spouse',
     },
@@ -31,14 +31,14 @@ export const PATIENTS: PatientProfile[] = [
   },
   {
     id: 'patient-mom',
-    name: 'Eleanor Doe',
+    name: 'Eleanor Kumar',
     age: 74,
     gender: 'Female',
     bloodType: 'A-Positive',
     relation: 'Mom',
     isOrganDonor: false,
     emergencyContact: {
-      name: 'John Doe',
+      name: 'Pratyush Kumar',
       phone: '+1 (555) 432-1098',
       relation: 'Son',
     },
@@ -51,14 +51,14 @@ export const PATIENTS: PatientProfile[] = [
   },
   {
     id: 'patient-emma',
-    name: 'Emma Doe',
+    name: 'Emma Kumar',
     age: 12,
     gender: 'Female',
     bloodType: 'O-Negative',
     relation: 'Emma',
     isOrganDonor: false,
     emergencyContact: {
-      name: 'John Doe',
+      name: 'Pratyush Kumar',
       phone: '+1 (555) 432-1098',
       relation: 'Father',
     },
@@ -215,7 +215,7 @@ export const INITIAL_ALLERGIES: Allergy[] = [
 export const CLINICAL_DOCUMENTS: ClinicalDocument[] = [
   {
     id: 'doc-1',
-    fileName: 'CBC_Panel_Doe_J.pdf',
+    fileName: 'CBC_Panel_Kumar_P.pdf',
     type: 'Lab Result',
     dateUploaded: 'Oct 24, 2023',
     fileSize: '450 KB',
@@ -225,7 +225,7 @@ export const CLINICAL_DOCUMENTS: ClinicalDocument[] = [
     verificationStatus: 'Verified',
     previewUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBMtj1daW1HUAIIUmY8ICXbA-b2NyC__sH4Jn4Ho79yW0L3Zht1GD4RDtZKFL2LUgXpDmLcsNfwMKKH-XxGGOCfBjly0Z6EyLTovPlNeMk8jAb53rPoe0dGI8ZXoMxtTM3O27tld74cds6PYHBN3tEqrQADcqnP-ct3sYTOoVXXffYC7Ly0bNt3pVl6nucErof5XSTNHyZtux3l-lZbDQ0QzvYAtLgH8GNPT8BbwVnMroubj0kNodJn',
     fullOcrText: `QUEST DIAGNOSTICS - CLINICAL REPORT
-Patient: John Doe | DOB: 12/05/1975 | Sex: M
+Patient: Pratyush Kumar | DOB: 12/05/1975 | Sex: M
 Ordering Physician: Dr. Sarah Jenkins
 Specimen Date: Oct 24, 2023 08:30 AM
 
@@ -249,7 +249,7 @@ Status: Verified by Clinical Pathologist`,
     verificationStatus: 'Verified',
     previewUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAL2EE2FMLy-pEYJk-oPult7npbnbbEQmrkDwqLmT6JbZg_uNdRYUZHa_BHqyeWvm7eEDS0OASPoPpH6Uj3EYIWb2f7YzKr0_6-beAAouLqVVMSJRoCYThYr4Dp5vriStpaZ0ovRluzLqPweUWBc_G7D2NGlPyHzimiDQnw1vsScZrs8f-rhOfm7DGOs1uHMVQNC38VzEIoGacPcVBH99fz1Gya8LWvRslmfFVJvfu8xOMJdX9LsSNT',
     fullOcrText: `ST. MARY'S GENERAL HOSPITAL - PRESCRIPTION PAD
-Patient: John D. Smith | DOB: 12/05/1975
+Patient: Pratyush Kumar | DOB: 12/05/1975
 Date: 14/05/2024
 
 Rx: Amoxicillin 500mg caps
@@ -271,7 +271,7 @@ Prescriber: Dr. Sarah Jenkins, MD (Lic #NY-992014)`,
     previewUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBMtj1daW1HUAIIUmY8ICXbA-b2NyC__sH4Jn4Ho79yW0L3Zht1GD4RDtZKFL2LUgXpDmLcsNfwMKKH-XxGGOCfBjly0Z6EyLTovPlNeMk8jAb53rPoe0dGI8ZXoMxtTM3O27tld74cds6PYHBN3tEqrQADcqnP-ct3sYTOoVXXffYC7Ly0bNt3pVl6nucErof5XSTNHyZtux3l-lZbDQ0QzvYAtLgH8GNPT8BbwVnMroubj0kNodJn',
     fullOcrText: `MEDPASS PATIENT DISCHARGE SUMMARY
 Hospital: Apollo Medical Center
-Patient: John Doe | Age: 48 | Room: 412B
+Patient: Pratyush Kumar | Age: 48 | Room: 412B
 Discharge Date: Oct 20, 2023
 
 1. DISCHARGE DIAGNOSES:
@@ -297,7 +297,7 @@ Status: Electronic Health Record Signed`,
     verificationStatus: 'Pending Review',
     previewUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAL2EE2FMLy-pEYJk-oPult7npbnbbEQmrkDwqLmT6JbZg_uNdRYUZHa_BHqyeWvm7eEDS0OASPoPpH6Uj3EYIWb2f7YzKr0_6-beAAouLqVVMSJRoCYThYr4Dp5vriStpaZ0ovRluzLqPweUWBc_G7D2NGlPyHzimiDQnw1vsScZrs8f-rhOfm7DGOs1uHMVQNC38VzEIoGacPcVBH99fz1Gya8LWvRslmfFVJvfu8xOMJdX9LsSNT',
     fullOcrText: `CLINIC RX SLIP
-Patient: John Doe
+Patient: Pratyush Kumar
 Rx: Lisinopril 10mg PO Daily
 Quantity: 90 days supply
 [OCR Note: Signature stamp slightly blurry, pending clinician review]`,
@@ -315,7 +315,7 @@ Quantity: 90 days supply
     previewUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBMtj1daW1HUAIIUmY8ICXbA-b2NyC__sH4Jn4Ho79yW0L3Zht1GD4RDtZKFL2LUgXpDmLcsNfwMKKH-XxGGOCfBjly0Z6EyLTovPlNeMk8jAb53rPoe0dGI8ZXoMxtTM3O27tld74cds6PYHBN3tEqrQADcqnP-ct3sYTOoVXXffYC7Ly0bNt3pVl6nucErof5XSTNHyZtux3l-lZbDQ0QzvYAtLgH8GNPT8BbwVnMroubj0kNodJn',
     fullOcrText: `[Low Quality OCR Scan - 45% Confidence]
 Emergency Department Summary
-Patient: [DEGRADED TEXT] Doe, J.
+Patient: [DEGRADED TEXT] Kumar, P.
 Findings: [ILLEGIBLE HANDWRITING]
 Flag: Low optical clarity. Recommend clinician re-verification.`,
   },
