@@ -6,6 +6,7 @@ import {
   ClinicalDocument,
   AuditLogEvent,
   VitalRecord,
+  AudioFeedbackNote,
 } from '../types';
 
 export const PATIENTS: PatientProfile[] = [
@@ -399,3 +400,29 @@ export const KBA_QUESTIONS = [
   'What high school did you attend?',
   'What was the make and model of your first car?',
 ];
+
+export const INITIAL_AUDIO_FEEDBACK: AudioFeedbackNote[] = [
+  {
+    id: 'audio-note-1',
+    authorRole: 'Doctor',
+    authorName: 'Dr. Sarah Jenkins',
+    title: 'Heart & Blood Pressure Clinic Directions',
+    timestamp: 'Today • 10:15 AM',
+    durationSeconds: 38,
+    category: 'Visit Advice',
+    transcript:
+      'Hello Pratyush. Dr. Jenkins here from Cardiology. Your blood pressure today is holding steady at 120 over 80, which is great. Continue taking your Lisinopril 10 milligrams every morning with water. Remember to strictly avoid Amoxicillin and any Penicillin antibiotics due to your severe allergy. Continue taking Metformin with meals. Next checkup scheduled in 3 months.',
+  },
+  {
+    id: 'audio-note-2',
+    authorRole: 'Clinical AI',
+    authorName: 'MedPass Assistant',
+    title: 'Emergency Safety & Allergy Warning',
+    timestamp: 'Yesterday • 4:30 PM',
+    durationSeconds: 22,
+    category: 'Allergy Caution',
+    transcript:
+      'Severe allergy warning for Pratyush Kumar: O-Negative blood group. Severe Penicillin allergy. In emergency situations, administer Azithromycin instead. Emergency contact is Mary Kumar.',
+  },
+];
+

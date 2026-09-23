@@ -21,6 +21,7 @@ import {
   Sparkles,
   Heart,
   Eye,
+  Volume2,
 } from 'lucide-react';
 
 interface PatientHealthWalletProps {
@@ -42,6 +43,7 @@ interface PatientHealthWalletProps {
   sessionCode: string;
   onRegenerateCode: () => void;
   sessionSeconds: number;
+  onOpenAudioModal?: () => void;
 }
 
 export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
@@ -63,6 +65,7 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
   sessionCode,
   onRegenerateCode,
   sessionSeconds,
+  onOpenAudioModal,
 }) => {
   const [syncedPhone, setSyncedPhone] = useState(true);
 
@@ -101,6 +104,17 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
 
           {/* Action Button Bar */}
           <div className="flex flex-wrap items-center gap-2.5">
+            {onOpenAudioModal && (
+              <button
+                onClick={onOpenAudioModal}
+                className="flex items-center gap-2 bg-[#e6f6ff] hover:bg-[#c9e7f7] text-[#004f45] border border-[#004f45]/30 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs"
+                title="Listen to or Download Audio Summary & Voice Feedback"
+              >
+                <Volume2 className="w-4 h-4 text-[#004f45]" />
+                <span>Audio Summary (Listen & Download)</span>
+              </button>
+            )}
+
             <div
               onClick={() => setSyncedPhone(!syncedPhone)}
               className="cursor-pointer flex items-center gap-2 bg-[#e6f6ff] border border-[#c9e7f7] px-3.5 py-2 rounded-xl text-xs font-semibold text-[#004f45] hover:bg-[#d6efff] transition-colors"

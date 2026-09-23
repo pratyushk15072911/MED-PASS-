@@ -19,6 +19,10 @@ import {
   CheckCircle2,
   Lock,
   RotateCcw,
+  Volume2,
+  Sparkles,
+  User,
+  Film,
 } from 'lucide-react';
 
 interface NavigationHeaderProps {
@@ -34,6 +38,10 @@ interface NavigationHeaderProps {
   onOpenEmergencyCard: () => void;
   hasContraindication: boolean;
   onOpenContraindication: () => void;
+  onOpenAudioModal: () => void;
+  onOpenOnboarding: () => void;
+  onOpenLoginModal?: () => void;
+  onReplayIntro?: () => void;
 }
 
 export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
@@ -49,6 +57,10 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
   onOpenEmergencyCard,
   hasContraindication,
   onOpenContraindication,
+  onOpenAudioModal,
+  onOpenOnboarding,
+  onOpenLoginModal,
+  onReplayIntro,
 }) => {
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
 
@@ -147,6 +159,21 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
                     {patient.id === currentPatient.id && <CheckCircle2 className="w-4 h-4 text-[#004f45]" />}
                   </button>
                 ))}
+
+                {onOpenLoginModal && (
+                  <div className="pt-1.5 mt-1 border-t border-[#e6f6ff]">
+                    <button
+                      onClick={() => {
+                        setProfileDropdownOpen(false);
+                        onOpenLoginModal();
+                      }}
+                      className="w-full flex items-center justify-center gap-1.5 p-2 rounded-lg text-xs font-bold text-[#004f45] bg-[#e6f6ff] hover:bg-[#c9e7f7] transition-colors"
+                    >
+                      <User className="w-3.5 h-3.5" />
+                      <span>Edit Profile / Switch Account</span>
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -170,6 +197,38 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
+          {/* Audio Feedback & Summary Button */}
+          <button
+            onClick={onOpenAudioModal}
+            className="flex items-center gap-1.5 bg-[#e6f6ff] hover:bg-[#c9e7f7] text-[#004f45] border border-[#004f45]/30 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-2xs"
+            title="Listen to or Download Audio Summary & Doctor Voice Notes"
+          >
+            <Volume2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Audio Summary</span>
+          </button>
+
+          {/* Replay Cinematic Intro */}
+          {onReplayIntro && (
+            <button
+              onClick={onReplayIntro}
+              className="flex items-center gap-1.5 bg-[#f4faff] hover:bg-[#e6f6ff] text-[#004f45] border border-[#004f45]/30 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+              title="Watch MedPass Cinematic Opening Animation"
+            >
+              <Film className="w-3.5 h-3.5 text-[#004f45]" />
+              <span className="hidden lg:inline">Intro</span>
+            </button>
+          )}
+
+          {/* Onboarding Tour Button */}
+          <button
+            onClick={onOpenOnboarding}
+            className="flex items-center gap-1.5 bg-[#f4faff] hover:bg-[#e6f6ff] text-[#001f2a] border border-[#bec9c5] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+            title="Open Interactive Onboarding Walkthrough"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#004f45]" />
+            <span className="hidden md:inline">Quick Tour</span>
+          </button>
+
           <button
             onClick={onOpenEmergencyCard}
             className="flex items-center gap-1.5 bg-[#ffdad6] hover:bg-[#ffcdcc] text-[#ba1a1a] border border-[#ba1a1a]/30 px-3 py-1.5 rounded-lg text-xs font-bold tracking-wide transition-colors shadow-2xs"
@@ -204,7 +263,13 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
             return (
               <button
                 key={item.id}
-                onClick={() => onSelectScreen(item.id)}
+                onClick={() => {
+                  if (item.id === 'clinical-onboarding') {
+                    onOpenOnboarding();
+                  } else {
+                    onSelectScreen(item.id);
+                  }
+                }}
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-all ${
                   isActive
                     ? 'bg-[#004f45] text-white shadow-xs font-semibold'

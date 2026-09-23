@@ -8,6 +8,7 @@ import {
   ClinicalDocument,
   AuditLogEvent,
   VitalRecord,
+  AudioFeedbackNote,
 } from './types';
 import {
   PATIENTS,
@@ -17,6 +18,7 @@ import {
   CLINICAL_DOCUMENTS,
   AUDIT_LOGS,
   INITIAL_VITALS,
+  INITIAL_AUDIO_FEEDBACK,
 } from './data/mockData';
 import { NavigationHeader } from './components/NavigationHeader';
 import { DoctorClinicalDashboard } from './components/screens/DoctorClinicalDashboard';
@@ -33,10 +35,18 @@ import { EmergencyCardModal } from './components/modals/EmergencyCardModal';
 import { AddRecordModal } from './components/modals/AddRecordModal';
 import { QRCodeModal } from './components/modals/QRCodeModal';
 import { ExportPDFModal } from './components/modals/ExportPDFModal';
+import { AudioFeedbackModal } from './components/modals/AudioFeedbackModal';
+import { OnboardingFlowModal } from './components/onboarding/OnboardingFlowModal';
+import { PatientLoginRegisterModal } from './components/auth/PatientLoginRegisterModal';
+import { EntryAnimationOverlay } from './components/entry/EntryAnimationOverlay';
 
 export const App: React.FC = () => {
+  // Entry Animation on Opening Application
+  const [isEntryAnimationActive, setIsEntryAnimationActive] = useState(true);
+
   // Navigation State
   const [currentScreen, setCurrentScreen] = useState<AppScreen>('clinical-reader');
+
 
   // Patients State
   const [allPatients, setAllPatients] = useState<PatientProfile[]>(PATIENTS);
@@ -49,6 +59,7 @@ export const App: React.FC = () => {
   const [documents, setDocuments] = useState<ClinicalDocument[]>(CLINICAL_DOCUMENTS);
   const [auditLogs, setAuditLogs] = useState<AuditLogEvent[]>(AUDIT_LOGS);
   const [vitals] = useState<VitalRecord>(INITIAL_VITALS);
+  const [audioNotes, setAudioNotes] = useState<AudioFeedbackNote[]>(INITIAL_AUDIO_FEEDBACK);
 
   // CDSS Alert State
   const [hasContraindication, setHasContraindication] = useState(true);
@@ -67,6 +78,23 @@ export const App: React.FC = () => {
   const [isAddRecordOpen, setIsAddRecordOpen] = useState(false);
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
   const [isExportPDFOpen, setIsExportPDFOpen] = useState(false);
+  const [isAudioModalOpen, setIsAudioModalOpen] = useState(false);
+  const [audioModalTab, setAudioModalTab] = useState<'summary' | 'doctor-feedback' | 'vault'>('summary');
+  const [isPatientLoginOpen, setIsPatientLoginOpen] = useState(false);
+
+  // Startup Onboarding Flow (Opens automatically right after entry animation or via Quick Tour)
+  const [isOnboardingModalOpen, setIsOnboardingModalOpen] = useState(false);
+
+  const handleSavePatientProfile = (newProfile: PatientProfile) => {
+    setCurrentPatient(newProfile);
+    setAllPatients((prev) => {
+      const exists = prev.some((p) => p.id === newProfile.id);
+      if (exists) {
+        return prev.map((p) => (p.id === newProfile.id ? newProfile : p));
+      }
+      return [newProfile, ...prev];
+    });
+  };
 
   // Countdown timer effect for clinical reader session
   useEffect(() => {
@@ -162,6 +190,13 @@ export const App: React.FC = () => {
         onOpenEmergencyCard={() => setIsEmergencyCardOpen(true)}
         hasContraindication={hasContraindication}
         onOpenContraindication={() => setIsContraindicationOpen(true)}
+        onOpenAudioModal={() => {
+          setAudioModalTab('summary');
+          setIsAudioModalOpen(true);
+        }}
+        onOpenOnboarding={() => setIsOnboardingModalOpen(true)}
+        onOpenLoginModal={() => setIsPatientLoginOpen(true)}
+        onReplayIntro={() => setIsEntryAnimationActive(true)}
       />
 
       {/* Main Screen Content Viewport */}
@@ -182,6 +217,11 @@ export const App: React.FC = () => {
             onOpenDocument={(doc) => setSelectedDocument(doc)}
             onNavigateSection={handleNavigateSection}
             onAddRecord={() => setIsAddRecordOpen(true)}
+            audioNotes={audioNotes}
+            onOpenAudioModal={(tab) => {
+              if (tab) setAudioModalTab(tab);
+              setIsAudioModalOpen(true);
+            }}
           />
         )}
 
@@ -205,6 +245,10 @@ export const App: React.FC = () => {
             sessionCode={sessionCode}
             onRegenerateCode={handleRegenerateCode}
             sessionSeconds={codeTimer}
+            onOpenAudioModal={() => {
+              setAudioModalTab('summary');
+              setIsAudioModalOpen(true);
+            }}
           />
         )}
 
@@ -213,6 +257,7 @@ export const App: React.FC = () => {
             patient={currentPatient}
             allPatients={allPatients}
             onSelectPatient={setCurrentPatient}
+            onSavePatientProfile={handleSavePatientProfile}
             medications={medications}
             allergies={allergies}
             documents={documents}
@@ -225,6 +270,12 @@ export const App: React.FC = () => {
             onViewAllMeds={() => setCurrentScreen('active-medications')}
             onViewAllAllergies={() => setCurrentScreen('allergies-warnings')}
             onViewAllDocs={() => setCurrentScreen('document-digitization')}
+            audioNotes={audioNotes}
+            onOpenAudioModal={(tab) => {
+              if (tab) setAudioModalTab(tab);
+              setIsAudioModalOpen(true);
+            }}
+            onOpenOnboarding={() => setIsOnboardingModalOpen(true)}
           />
         )}
 
@@ -314,6 +365,47 @@ export const App: React.FC = () => {
         allergies={allergies}
         vitals={vitals}
       />
+
+      {/* Audio Feedback & Voice Notes Modal (Listen & Download) */}
+      <AudioFeedbackModal
+        isOpen={isAudioModalOpen}
+        onClose={() => setIsAudioModalOpen(false)}
+        patient={currentPatient}
+        medications={medications}
+        allergies={allergies}
+        vitals={vitals}
+        audioNotes={audioNotes}
+        onSaveDoctorFeedback={(newNote) => setAudioNotes([newNote, ...audioNotes])}
+        initialTab={audioModalTab}
+      />
+
+      {/* Onboarding Flow On Startup of Website & Mobile App */}
+      <OnboardingFlowModal
+        isOpen={isOnboardingModalOpen}
+        onClose={() => setIsOnboardingModalOpen(false)}
+        onSelectScreen={setCurrentScreen}
+        initialMode={currentScreen === 'mobile-wallet' ? 'mobile' : 'website'}
+      />
+
+      {/* Patient Profile Setup / Login Starting from What's your name? */}
+      <PatientLoginRegisterModal
+        isOpen={isPatientLoginOpen}
+        onClose={() => setIsPatientLoginOpen(false)}
+        currentPatient={currentPatient}
+        allPatients={allPatients}
+        onSelectPatient={setCurrentPatient}
+        onSaveNewPatient={handleSavePatientProfile}
+      />
+
+      {/* Cinematic Opening Entry Animation matching medical telemetry sequence */}
+      {isEntryAnimationActive && (
+        <EntryAnimationOverlay
+          onComplete={() => {
+            setIsEntryAnimationActive(false);
+            setIsOnboardingModalOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 };

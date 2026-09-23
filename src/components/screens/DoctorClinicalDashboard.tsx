@@ -6,10 +6,12 @@ import {
   Allergy,
   ClinicalDocument,
   VitalRecord,
+  AudioFeedbackNote,
 } from '../../types';
 import { MedPassLogo, MedPassCrossIcon } from '../brand/MedPassLogo';
 import { CaduceusSymbol } from '../brand/CaduceusSymbol';
 import { SuperCrucialHUD } from '../clinical/SuperCrucialHUD';
+import { AudioPlayerWidget } from '../audio/AudioPlayerWidget';
 import {
   AlertTriangle,
   Lock,
@@ -31,6 +33,9 @@ import {
   Info,
   Maximize2,
   Sparkles,
+  Volume2,
+  Mic,
+  Download,
 } from 'lucide-react';
 
 interface DoctorClinicalDashboardProps {
@@ -48,6 +53,8 @@ interface DoctorClinicalDashboardProps {
   onOpenDocument: (doc: ClinicalDocument) => void;
   onNavigateSection: (sectionId: string) => void;
   onAddRecord: () => void;
+  audioNotes?: AudioFeedbackNote[];
+  onOpenAudioModal?: (tab?: 'summary' | 'doctor-feedback' | 'vault') => void;
 }
 
 export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = ({
@@ -65,6 +72,8 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
   onOpenDocument,
   onNavigateSection,
   onAddRecord,
+  audioNotes = [],
+  onOpenAudioModal,
 }) => {
   // Collapse state for each section
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({
@@ -154,6 +163,16 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Audio Feedback Button */}
+            <button
+              onClick={() => onOpenAudioModal?.('doctor-feedback')}
+              className="bg-[#e6f6ff] hover:bg-[#c9e7f7] text-[#004f45] border border-[#004f45]/30 px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow-2xs transition-all"
+              title="Record Doctor Voice Feedback or Listen to Audio Summary"
+            >
+              <Mic className="w-3.5 h-3.5 text-[#004f45]" />
+              <span className="hidden sm:inline">Doctor Audio Feedback</span>
+            </button>
+
             <div className="bg-[#e6f6ff] border border-[#c9e7f7] px-3.5 py-1.5 rounded-lg flex items-center gap-2 text-xs">
               <span className="w-2 h-2 rounded-full bg-[#10b981] animate-ping"></span>
               <span className="text-[#004f45] font-bold">Time Left: {formatTimer(sessionTimeLeft)}</span>
@@ -531,6 +550,35 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
 
               {!collapsedSections.care && (
                 <div className="flex flex-col gap-4">
+                  {/* Doctor Voice Feedback & Audio Player Widget */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#001f2a] flex items-center gap-1.5">
+                        <Volume2 className="w-4 h-4 text-[#004f45]" />
+                        Doctor Audio Directions & Spoken Summary
+                      </span>
+                      <button
+                        onClick={() => onOpenAudioModal?.('doctor-feedback')}
+                        className="bg-[#004f45] hover:bg-[#003831] text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors"
+                      >
+                        <Mic className="w-3.5 h-3.5" />
+                        <span>Record Voice Note</span>
+                      </button>
+                    </div>
+
+                    <AudioPlayerWidget
+                      title="Dr. Sarah Jenkins — Cardiology Visit Directions"
+                      speaker="Dr. Sarah Jenkins"
+                      transcript={
+                        audioNotes[0]?.transcript ||
+                        `Hello ${patient.name.split(' ')[0]}. Blood pressure is holding steady at 120/80 today. Continue Lisinopril 10mg each morning and Metformin twice daily with meals. Crucial: strictly avoid Amoxicillin and Penicillin antibiotics due to your severe anaphylaxis reaction. Next routine checkup in 3 months.`
+                      }
+                      durationSeconds={audioNotes[0]?.durationSeconds || 38}
+                      category="Doctor Audio Note"
+                      downloadFilename={`Doctor_Directions_${patient.name.replace(/\s+/g, '_')}.wav`}
+                    />
+                  </div>
+
                   {/* Lifetime Advice Card */}
                   <div className="bg-[#e6f6ff] border border-[#c9e7f7] rounded-xl p-4">
                     <h4 className="font-bold text-xs text-[#004f45] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">

@@ -111,3 +111,15 @@ export interface VitalRecord {
   weight: string;
   temperature: string;
 }
+
+export interface AudioFeedbackNote {
+  id: string;
+  authorRole: 'Doctor' | 'Patient' | 'Clinical AI';
+  authorName: string;
+  title: string;
+  timestamp: string;
+  durationSeconds: number;
+  transcript: string;
+  audioBlobUrl?: string;
+  category: 'Visit Advice' | 'Allergy Caution' | 'Prescription Guidance' | 'Emergency Info';
+}
