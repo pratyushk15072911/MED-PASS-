@@ -95,9 +95,9 @@ export const DocumentDigitizationView: React.FC<DocumentDigitizationViewProps> =
               <FileSearch className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="font-serif text-2xl font-bold text-[#001f2a]">Document Digitization & OCR Studio</h1>
+              <h1 className="font-serif text-2xl font-bold text-[#001f2a]">Scan Records</h1>
               <p className="text-xs text-[#546067] mt-0.5">
-                AI optical entity extraction, provenance audit trails, and clinical document repository
+                Scan paper prescriptions, clinic notes, and lab reports into your digital pass
               </p>
             </div>
           </div>
@@ -128,9 +128,9 @@ export const DocumentDigitizationView: React.FC<DocumentDigitizationViewProps> =
               <div className="w-12 h-12 rounded-full bg-[#e6f6ff] text-[#004f45] flex items-center justify-center animate-spin">
                 <RefreshCw className="w-6 h-6" />
               </div>
-              <h3 className="font-serif font-bold text-base text-[#001f2a]">Running Neural OCR Entity Extractor...</h3>
+              <h3 className="font-serif font-bold text-base text-[#001f2a]">Scanning & Extracting Record...</h3>
               <p className="text-xs text-[#546067]">
-                Parsing medication names, dosages, signatures, and lab reference values
+                Reading medication names, dosages, doctor instructions, and reference values
               </p>
               <div className="w-full h-2.5 bg-[#c9e7f7] rounded-full overflow-hidden mt-2">
                 <div
@@ -291,7 +291,7 @@ export const DocumentDigitizationView: React.FC<DocumentDigitizationViewProps> =
                       className="text-xs font-bold text-[#004f45] hover:bg-[#e6f6ff] px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      <span>Inspect OCR</span>
+                      <span>Inspect Record</span>
                     </button>
                   </div>
                 </div>

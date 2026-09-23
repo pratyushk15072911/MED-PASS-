@@ -302,3 +302,88 @@
   animation: pulse-lead 2.2s ease-in-out infinite;
 }
 
+/* Smooth luminous energy wave and ribbon animations */
+@keyframes ribbon-drift-1 {
+  0% {
+    transform: translate3d(-2%, 0%, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0) scaleY(1.08);
+  }
+  100% {
+    transform: translate3d(-2%, 0%, 0) scaleY(1);
+  }
+}
+
+@keyframes ribbon-drift-2 {
+  0% {
+    transform: translate3d(3%, -2%, 0) scaleX(1);
+  }
+  50% {
+    transform: translate3d(-3%, 2%, 0) scaleX(1.05);
+  }
+  100% {
+    transform: translate3d(3%, -2%, 0) scaleX(1);
+  }
+}
+
+@keyframes ribbon-drift-3 {
+  0% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(1.5deg) translate3d(-10px, 8px, 0);
+  }
+  100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+}
+
+.animate-ribbon-1 {
+  animation: ribbon-drift-1 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-ribbon-2 {
+  animation: ribbon-drift-2 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-ribbon-3 {
+  animation: ribbon-drift-3 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Premium medical glassmorphic shadow */
+.shadow-premium-medical {
+  box-shadow: 
+    0 24px 48px -12px rgba(0, 40, 35, 0.06),
+    0 12px 24px -8px rgba(0, 79, 69, 0.04),
+    0 0 0 1px rgba(255, 255, 255, 0.8) inset,
+    0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* Real-time oscilloscope sweep animation */
+@keyframes ecg-sweep-head {
+  0% {
+    left: -40px;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+.animate-ecg-sweep {
+  animation: ecg-sweep-head 4s linear infinite;
+  will-change: left;
+}
+
+

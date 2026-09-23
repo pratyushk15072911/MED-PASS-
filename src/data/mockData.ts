@@ -8,6 +8,9 @@ import {
   VitalRecord,
   AudioFeedbackNote,
 } from '../types';
+import pratyushPhoto from '../assets/images/patient_pratyush_1790192188507.jpg';
+import eleanorPhoto from '../assets/images/patient_eleanor_1790192216749.jpg';
+import emmaPhoto from '../assets/images/patient_emma_1790192232744.jpg';
 
 export const PATIENTS: PatientProfile[] = [
   {
@@ -18,6 +21,7 @@ export const PATIENTS: PatientProfile[] = [
     bloodType: 'O-Negative',
     relation: 'Myself (Pratyush)',
     isOrganDonor: true,
+    photoUrl: pratyushPhoto,
     emergencyContact: {
       name: 'Mary Kumar',
       phone: '+1 (555) 234-8901',
@@ -38,6 +42,7 @@ export const PATIENTS: PatientProfile[] = [
     bloodType: 'A-Positive',
     relation: 'Mom',
     isOrganDonor: false,
+    photoUrl: eleanorPhoto,
     emergencyContact: {
       name: 'Pratyush Kumar',
       phone: '+1 (555) 432-1098',
@@ -58,6 +63,7 @@ export const PATIENTS: PatientProfile[] = [
     bloodType: 'O-Negative',
     relation: 'Emma',
     isOrganDonor: false,
+    photoUrl: emmaPhoto,
     emergencyContact: {
       name: 'Pratyush Kumar',
       phone: '+1 (555) 432-1098',

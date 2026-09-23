@@ -28,6 +28,7 @@ export interface PatientProfile {
     phone: string;
   };
   insuranceId: string;
+  photoUrl?: string;
 }
 
 export interface Medication {

@@ -22,12 +22,15 @@ import {
   Heart,
   Eye,
   Volume2,
+  Camera,
 } from 'lucide-react';
+import { UploadPatientPhotoModal } from '../modals/UploadPatientPhotoModal';
 
 interface PatientHealthWalletProps {
   patient: PatientProfile;
   allPatients: PatientProfile[];
   onSelectPatient: (patient: PatientProfile) => void;
+  onUpdatePatient?: (patient: PatientProfile) => void;
   medications: Medication[];
   allergies: Allergy[];
   documents: ClinicalDocument[];
@@ -50,6 +53,7 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
   patient,
   allPatients,
   onSelectPatient,
+  onUpdatePatient,
   medications,
   allergies,
   documents,
@@ -68,6 +72,7 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
   onOpenAudioModal,
 }) => {
   const [syncedPhone, setSyncedPhone] = useState(true);
+  const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
 
   const formatTimer = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -82,17 +87,61 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
         {/* Top Header Card */}
         <div className="bg-[#ffffff] border border-[#bec9c5] rounded-2xl p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#004f45] text-white flex items-center justify-center text-xl font-bold font-serif shadow-sm">
-              {patient.name.charAt(0)}
+            {/* Interactive Patient Avatar with Upload Trigger */}
+            <div className="relative group shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsPhotoModalOpen(true)}
+                className="w-14 h-14 rounded-2xl bg-[#004f45] text-white flex items-center justify-center text-xl font-bold font-serif shadow-sm overflow-hidden relative ring-2 ring-transparent group-hover:ring-[#00A87D] transition-all focus:outline-none"
+                title="Click to change or upload patient photo"
+              >
+                {patient.photoUrl ? (
+                  <img
+                    src={patient.photoUrl}
+                    alt={patient.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span>{patient.name.charAt(0)}</span>
+                )}
+
+                {/* Hover overlay with Camera */}
+                <div className="absolute inset-0 bg-black/40 backdrop-blur-2xs opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity text-white">
+                  <Camera className="w-4 h-4" />
+                  <span className="text-[9px] font-bold mt-0.5">Edit</span>
+                </div>
+              </button>
+
+              {/* Little Camera Badge button */}
+              <button
+                type="button"
+                onClick={() => setIsPhotoModalOpen(true)}
+                className="absolute -bottom-1 -right-1 bg-white hover:bg-slate-50 text-[#004f45] p-1 rounded-full shadow-md border border-slate-200 transition-transform hover:scale-110"
+                title="Upload patient photo"
+              >
+                <Camera className="w-3 h-3" />
+              </button>
             </div>
+
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="font-serif text-2xl font-bold text-[#001f2a]">{patient.name}</h1>
                 <span className="bg-[#10b981]/15 text-[#047857] text-xs px-2.5 py-0.5 rounded-full font-bold">
                   {patient.relation}
                 </span>
+
+                <button
+                  type="button"
+                  onClick={() => setIsPhotoModalOpen(true)}
+                  className="text-[11px] font-semibold text-[#004f45] hover:text-[#003831] hover:underline flex items-center gap-1 bg-[#e6f6ff] border border-[#c9e7f7] px-2 py-0.5 rounded-full transition-colors"
+                  title="Upload image of the patient"
+                >
+                  <Camera className="w-3 h-3 text-[#00A87D]" />
+                  <span>{patient.photoUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                </button>
               </div>
-              <p className="text-xs text-[#546067] flex items-center gap-2 mt-1">
+
+              <p className="text-xs text-[#546067] flex items-center gap-2 mt-1 flex-wrap">
                 <span>Blood Type: <strong className="text-[#ba1a1a]">{patient.bloodType}</strong></span>
                 <span>•</span>
                 <span>Age: {patient.age}y</span>
@@ -371,7 +420,7 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
                   <th className="py-2.5 px-3">Type</th>
                   <th className="py-2.5 px-3">Date Added</th>
                   <th className="py-2.5 px-3">Source Facility</th>
-                  <th className="py-2.5 px-3">OCR Status</th>
+                  <th className="py-2.5 px-3">Scan Status</th>
                   <th className="py-2.5 px-3 text-right">Action</th>
                 </tr>
               </thead>
@@ -482,6 +531,18 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Patient Photo Upload Modal */}
+      <UploadPatientPhotoModal
+        isOpen={isPhotoModalOpen}
+        onClose={() => setIsPhotoModalOpen(false)}
+        patient={patient}
+        onSavePhoto={(newPhotoUrl) => {
+          if (onUpdatePatient) {
+            onUpdatePatient({ ...patient, photoUrl: newPhotoUrl });
+          }
+        }}
+      />
     </div>
   );
 };

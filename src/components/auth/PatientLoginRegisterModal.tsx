@@ -18,6 +18,7 @@ import {
   KeyRound,
   ArrowRight,
   RefreshCw,
+  Camera,
 } from 'lucide-react';
 import { PatientProfile } from '../../types';
 import { MedPassLogo } from '../brand/MedPassLogo';
@@ -81,6 +82,7 @@ export const PatientLoginRegisterModal: React.FC<PatientLoginRegisterModalProps>
   const [clinicName, setClinicName] = useState(currentPatient.primaryDoctor?.clinic || 'St. Jude Heart & Vascular Center');
   const [doctorPhone, setDoctorPhone] = useState(currentPatient.primaryDoctor?.phone || '+1 (555) 019-2834');
   const [insuranceId, setInsuranceId] = useState(currentPatient.insuranceId || 'MED-PASS-994821-X');
+  const [photoUrl, setPhotoUrl] = useState<string | undefined>(currentPatient.photoUrl);
 
   const [selectedAllergies, setSelectedAllergies] = useState<string[]>(['Penicillin', 'Amoxicillin']);
   const [customAllergy, setCustomAllergy] = useState('');
@@ -167,6 +169,7 @@ export const PatientLoginRegisterModal: React.FC<PatientLoginRegisterModalProps>
         phone: doctorPhone.trim() || '+1 (555) 019-2834',
       },
       insuranceId: insuranceId.trim() || 'MED-PASS-994821-X',
+      photoUrl: photoUrl,
     };
 
     setTimeout(() => {
@@ -350,6 +353,53 @@ export const PatientLoginRegisterModal: React.FC<PatientLoginRegisterModalProps>
                   </div>
 
                   <div className="space-y-3 pt-1">
+                    {/* Patient Photo Upload Field */}
+                    <div className="flex items-center gap-3.5 p-3.5 bg-[#f4faff] border border-[#bec9c5] rounded-2xl">
+                      <div className="w-16 h-16 rounded-2xl bg-[#004f45] text-white flex items-center justify-center font-bold text-xl overflow-hidden shrink-0 border border-slate-200 shadow-2xs">
+                        {photoUrl ? (
+                          <img src={photoUrl} alt="Patient Preview" className="w-full h-full object-cover" />
+                        ) : (
+                          fullName.charAt(0) || 'P'
+                        )}
+                      </div>
+                      <div className="flex-1 space-y-1">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#001f2a]">
+                          Patient Photograph
+                        </label>
+                        <p className="text-[11px] text-[#546067]">
+                          Clinical identification photo for emergency paramedic card & wallet.
+                        </p>
+                        <div className="flex items-center gap-2 pt-1">
+                          <label className="cursor-pointer px-3 py-1 bg-[#004f45] hover:bg-[#003831] text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 shadow-2xs">
+                            <Camera className="w-3.5 h-3.5" />
+                            <span>Upload Image</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  const r = new FileReader();
+                                  r.onload = (ev) => setPhotoUrl(ev.target?.result as string);
+                                  r.readAsDataURL(file);
+                                }
+                              }}
+                            />
+                          </label>
+                          {photoUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setPhotoUrl(undefined)}
+                              className="px-2.5 py-1 text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-semibold rounded-lg transition-colors"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
                     <div>
                       <label className="block text-xs font-bold uppercase tracking-wider text-[#001f2a] mb-1">
                         Full Legal Name (as shown on medical records) *

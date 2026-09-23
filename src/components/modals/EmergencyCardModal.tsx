@@ -40,9 +40,15 @@ export const EmergencyCardModal: React.FC<EmergencyCardModalProps> = ({
         {/* Emergency Header */}
         <div className="flex items-start justify-between gap-4 border-b-2 border-[#ffdad6] pb-4 mb-4">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-[#ba1a1a] text-white rounded-2xl animate-pulse flex items-center justify-center">
-              <CaduceusSymbol size={28} color="#ffffff" />
-            </div>
+            {patient.photoUrl ? (
+              <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-[#ba1a1a] shadow-sm shrink-0">
+                <img src={patient.photoUrl} alt={patient.name} className="w-full h-full object-cover" />
+              </div>
+            ) : (
+              <div className="p-3 bg-[#ba1a1a] text-white rounded-2xl animate-pulse flex items-center justify-center">
+                <CaduceusSymbol size={28} color="#ffffff" />
+              </div>
+            )}
             <div>
               <span className="text-[10px] font-mono uppercase tracking-widest font-bold text-[#ba1a1a]">
                 PARAMEDIC FAST RESUSCITATION PASSPORT

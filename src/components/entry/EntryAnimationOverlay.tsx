@@ -1,75 +1,60 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, ArrowRight, ShieldCheck, Activity } from 'lucide-react';
+import { ArrowRight, Volume2, VolumeX, Sparkles } from 'lucide-react';
 import { playIntroCinematicSound } from '../../utils/audioUtils';
 import { MedPassLogo } from '../brand/MedPassLogo';
 
 interface EntryAnimationOverlayProps {
   onComplete: () => void;
-  autoPlay?: boolean;
 }
 
 export const EntryAnimationOverlay: React.FC<EntryAnimationOverlayProps> = ({
   onComplete,
 }) => {
-  const [progress, setProgress] = useState<number>(0);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [isFadingOut, setIsFadingOut] = useState<boolean>(false);
-  const [showContent, setShowContent] = useState<boolean>(false);
-
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const audioPlayedRef = useRef<boolean>(false);
-  const startTimeRef = useRef<number>(Date.now());
-  const TOTAL_DURATION_MS = 4000; // 4.0s snappy, clean intro
 
   const handleEnterWorkspace = () => {
+    if (isFadingOut) return;
     setIsFadingOut(true);
     setTimeout(() => {
       onComplete();
-    }, 400);
+    }, 450);
   };
 
   useEffect(() => {
-    startTimeRef.current = Date.now();
+    // Gentle entry reveal
+    const revealTimer = setTimeout(() => {
+      setIsLoaded(true);
+    }, 150);
 
-    // Trigger subtle, warm crystalline chime
+    // Warm, understated crystalline chime
     const soundTimeout = setTimeout(() => {
       if (!isMuted && !audioPlayedRef.current) {
         audioPlayedRef.current = true;
         playIntroCinematicSound('chime');
       }
-    }, 300);
+    }, 350);
 
-    // Fade in text and controls smoothly
-    const contentTimer = setTimeout(() => {
-      setShowContent(true);
-    }, 450);
-
-    // Progress driver
-    const timer = setInterval(() => {
-      const elapsed = Date.now() - startTimeRef.current;
-      const pct = Math.min(100, (elapsed / TOTAL_DURATION_MS) * 100);
-      setProgress(pct);
-
-      if (elapsed >= TOTAL_DURATION_MS) {
-        clearInterval(timer);
-        setIsFadingOut(true);
-        setTimeout(() => {
-          onComplete();
-        }, 450);
+    // Keyboard accessibility: Enter or Space triggers entry
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleEnterWorkspace();
       }
-    }, 30);
+    };
+    window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      clearInterval(timer);
+      clearTimeout(revealTimer);
       clearTimeout(soundTimeout);
-      clearTimeout(contentTimer);
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isMuted, onComplete]);
+  }, [isMuted]);
 
-  // Repeated clinical Lead II ECG path helper
+  // High-fidelity clinical Lead II ECG path generator
   // Base cycle width = 400, height = 140, baseline = 70
-  // P wave: 60 -> 100
-  // QRS complex: 140 -> 204 (R peak at y=8, S plunge at y=105)
-  // T wave: 204 -> 276
   const renderEcgSegments = (count: number) => {
     let strokePath = 'M 0 70';
     let areaPath = 'M 0 70';
@@ -97,41 +82,51 @@ export const EntryAnimationOverlay: React.FC<EntryAnimationOverlayProps> = ({
     return { strokePath, areaPath, totalWidth };
   };
 
-  const { strokePath, areaPath, totalWidth } = renderEcgSegments(8); // 8 cycles = 3200px width
+  const { strokePath, areaPath, totalWidth } = renderEcgSegments(8); // 3200px width
 
   return (
     <div
-      onClick={handleEnterWorkspace}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden select-none cursor-pointer transition-opacity duration-500 ${
-        isFadingOut ? 'opacity-0 scale-102 pointer-events-none' : 'opacity-100 scale-100'
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden select-none transition-all duration-500 ease-out ${
+        isFadingOut ? 'opacity-0 scale-[1.015] pointer-events-none' : 'opacity-100 scale-100'
       }`}
       style={{
-        background: 'radial-gradient(circle at 50% 48%, #ffffff 0%, #f7faf9 55%, #edf4f2 100%)',
+        background: 'radial-gradient(circle at 50% 25%, #ffffff 0%, #f6fbf9 35%, #edf5f2 70%, #e2ece9 100%)',
       }}
     >
       {/* ========================================================= */}
-      {/* PROMINENT BACKGROUND ECG TELEMETRY & AMBIENT GLOW */}
+      {/* 1. DYNAMIC ECG WAVEFORM & LUMINOUS BACKGROUND LAYERS */}
       {/* ========================================================= */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         
-        {/* Soft Ambient Light Pools in corners */}
+        {/* Soft Clinical Ambient Light Pools */}
         <div
-          className="absolute -top-24 -left-24 w-[520px] h-[520px] rounded-full blur-3xl animate-ambient-1"
+          className="absolute -top-32 -left-32 w-[680px] h-[680px] rounded-full blur-3xl opacity-70 animate-ambient-1"
           style={{
-            background: 'radial-gradient(circle, rgba(0, 168, 125, 0.16) 0%, rgba(0, 79, 69, 0.04) 60%, transparent 80%)',
+            background: 'radial-gradient(circle, rgba(0, 168, 125, 0.16) 0%, rgba(209, 250, 229, 0.25) 45%, transparent 75%)',
           }}
         />
 
         <div
-          className="absolute -bottom-28 -right-28 w-[580px] h-[580px] rounded-full blur-3xl animate-ambient-2"
+          className="absolute -bottom-36 -right-36 w-[720px] h-[720px] rounded-full blur-3xl opacity-60 animate-ambient-2"
           style={{
-            background: 'radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, rgba(0, 79, 69, 0.08) 50%, transparent 80%)',
+            background: 'radial-gradient(circle, rgba(0, 79, 69, 0.12) 0%, rgba(226, 236, 233, 0.4) 50%, transparent 80%)',
           }}
         />
 
-        {/* Subtle, fine medical oscilloscope grid watermark behind ECG */}
+        {/* Central Luminous Breath Glow */}
         <div
-          className="absolute inset-0 opacity-15"
+          className="absolute w-[560px] h-[560px] rounded-full blur-2xl opacity-45 animate-subtle-breath"
+          style={{
+            background: 'radial-gradient(circle, rgba(0, 168, 125, 0.20) 0%, rgba(167, 243, 208, 0.14) 50%, transparent 75%)',
+            left: '50%',
+            top: '46%',
+            transform: 'translate(-50%, -50%)',
+          }}
+        />
+
+        {/* Subtle Oscilloscope Grid Background */}
+        <div
+          className="absolute inset-0 opacity-12"
           style={{
             backgroundImage: `
               linear-gradient(to right, rgba(0, 168, 125, 0.25) 1px, transparent 1px),
@@ -143,58 +138,45 @@ export const EntryAnimationOverlay: React.FC<EntryAnimationOverlayProps> = ({
           }}
         />
 
-        {/* Central Breathing Ambient Halo */}
-        <div
-          className="absolute w-[460px] h-[460px] rounded-full blur-2xl animate-subtle-breath"
-          style={{
-            background: 'radial-gradient(circle, rgba(0, 168, 125, 0.25) 0%, rgba(0, 79, 69, 0.06) 50%, transparent 75%)',
-            left: '50%',
-            top: '48%',
-          }}
-        />
-
-        {/* PROMINENT FLOWING ECG BAND (Full-screen width, centered across viewport) */}
-        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-44 overflow-hidden flex items-center pointer-events-none">
+        {/* CONTINUOUS FLOWING LIVE ECG WAVEFORM BAND */}
+        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-52 overflow-hidden flex items-center pointer-events-none opacity-85">
           
-          {/* Subtle Lead II Telemetry Header above the wave */}
-          <div className="absolute top-2 left-8 z-10 hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-white/70 backdrop-blur-xs border border-[#00A87D]/20 text-[10px] font-mono text-[#004F45] tracking-wider shadow-2xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00A87D] animate-ping" />
-            <span className="font-bold">ECG LEAD II</span>
-            <span className="text-slate-300">|</span>
-            <span>72 BPM</span>
-            <span className="text-slate-300">|</span>
-            <span>25 mm/s • 10 mm/mV</span>
+          {/* Real-time Oscilloscope Sweep Blip Dot */}
+          <div className="absolute inset-x-0 h-40 pointer-events-none z-10">
+            <div className="relative w-full h-full">
+              <div className="absolute top-[28px] w-5 h-5 rounded-full bg-emerald-400 blur-xs shadow-[0_0_16px_#10b981] animate-ecg-sweep pointer-events-none opacity-75" />
+            </div>
           </div>
 
-          {/* Infinite Seamless ECG Wave Container */}
+          {/* Infinite Seamless ECG Waveform SVG */}
           <div className="relative w-[3200px] h-full flex items-center animate-ecg-flow">
             <svg
               viewBox={`0 0 ${totalWidth} 140`}
-              className="w-[3200px] h-40 shrink-0 overflow-visible"
+              className="w-[3200px] h-48 shrink-0 overflow-visible"
               fill="none"
               preserveAspectRatio="none"
             >
               <defs>
-                {/* Neon Emerald to Teal Wave Gradient */}
-                <linearGradient id="ecgLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                {/* Luminous Emerald-Teal Linear Gradient */}
+                <linearGradient id="ecgWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#00A87D" />
                   <stop offset="25%" stopColor="#10B981" />
                   <stop offset="50%" stopColor="#004F45" />
-                  <stop offset="75%" stopColor="#00A87D" />
-                  <stop offset="100%" stopColor="#10B981" />
+                  <stop offset="75%" stopColor="#10B981" />
+                  <stop offset="100%" stopColor="#00A87D" />
                 </linearGradient>
 
-                {/* Oscilloscope Translucent Area Glow */}
-                <linearGradient id="ecgAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.22" />
-                  <stop offset="50%" stopColor="#00A87D" stopOpacity="0.08" />
+                {/* Soft Area Gradient Under Waveform Peaks */}
+                <linearGradient id="ecgAreaGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.18" />
+                  <stop offset="50%" stopColor="#00A87D" stopOpacity="0.05" />
                   <stop offset="100%" stopColor="#004F45" stopOpacity="0.00" />
                 </linearGradient>
 
-                {/* High-Luminance ECG Glow Filter */}
-                <filter id="ecgNeonGlow" x="-10%" y="-40%" width="120%" height="180%">
-                  <feGaussianBlur stdDeviation="3.5" result="blur1" />
-                  <feGaussianBlur stdDeviation="8" result="blur2" />
+                {/* Ambient Glow Filter */}
+                <filter id="ecgAmbientGlow" x="-10%" y="-40%" width="120%" height="180%">
+                  <feGaussianBlur stdDeviation="3" result="blur1" />
+                  <feGaussianBlur stdDeviation="7" result="blur2" />
                   <feMerge>
                     <feMergeNode in="blur2" />
                     <feMergeNode in="blur1" />
@@ -206,132 +188,167 @@ export const EntryAnimationOverlay: React.FC<EntryAnimationOverlayProps> = ({
               {/* Translucent Oscilloscope Area Fill */}
               <path
                 d={areaPath}
-                fill="url(#ecgAreaGrad)"
+                fill="url(#ecgAreaGlow)"
                 className="opacity-70"
               />
 
-              {/* Glowing Background Bleed Line (Thick soft blur) */}
+              {/* Soft Ambient Background Bleed Trace */}
               <path
                 d={strokePath}
                 stroke="#10B981"
-                strokeWidth="6"
+                strokeWidth="5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                opacity="0.3"
-                filter="url(#ecgNeonGlow)"
+                opacity="0.25"
+                filter="url(#ecgAmbientGlow)"
               />
 
-              {/* Primary Crisp Neon ECG Trace */}
+              {/* Primary Crisp Flowing ECG Waveform */}
               <path
                 d={strokePath}
-                stroke="url(#ecgLineGrad)"
-                strokeWidth="2.8"
+                stroke="url(#ecgWaveGrad)"
+                strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                filter="url(#ecgNeonGlow)"
+                filter="url(#ecgAmbientGlow)"
                 className="animate-pulse-lead"
               />
             </svg>
           </div>
         </div>
 
-        {/* SECONDARY SUBTLE PLETH / ARTERIAL PULSE TRACE (Lower third, slower motion) */}
-        <div className="absolute inset-x-0 bottom-12 h-20 overflow-hidden flex items-center opacity-35 pointer-events-none">
-          <div className="relative w-[3200px] h-full flex items-center animate-ecg-flow-reverse">
-            <svg
-              viewBox={`0 0 ${totalWidth} 140`}
-              className="w-[3200px] h-20 shrink-0 overflow-visible"
-              fill="none"
-              preserveAspectRatio="none"
-            >
-              <path
-                d={strokePath}
-                stroke="#004F45"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray="6 3"
-              />
-            </svg>
-          </div>
+        {/* SWEEPING RIBBON LINE 1 (Left Flank Flowing Arch) */}
+        <div className="absolute -left-20 top-0 w-[800px] h-full opacity-35 animate-ribbon-1 pointer-events-none">
+          <svg
+            viewBox="0 0 800 1000"
+            fill="none"
+            className="w-full h-full"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="ribbonGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#00A87D" stopOpacity="0.30" />
+                <stop offset="40%" stopColor="#10B981" stopOpacity="0.20" />
+                <stop offset="75%" stopColor="#004F45" stopOpacity="0.10" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M -100,100 C 250,200 450,450 300,750 C 200,950 500,1050 600,1100"
+              stroke="url(#ribbonGrad1)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M -80,140 C 270,240 430,470 280,770 C 180,970 480,1070 580,1120"
+              stroke="url(#ribbonGrad1)"
+              strokeWidth="1.2"
+              strokeOpacity="0.4"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+
+        {/* SWEEPING RIBBON LINE 2 (Right Flank Descending Crest) */}
+        <div className="absolute -right-24 bottom-0 w-[850px] h-full opacity-35 animate-ribbon-2 pointer-events-none">
+          <svg
+            viewBox="0 0 850 1000"
+            fill="none"
+            className="w-full h-full"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="ribbonGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#00A87D" stopOpacity="0.28" />
+                <stop offset="50%" stopColor="#004F45" stopOpacity="0.15" />
+                <stop offset="85%" stopColor="#6ee7b7" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity="0.0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 950,-50 C 600,180 420,380 550,650 C 680,920 350,980 200,1050"
+              stroke="url(#ribbonGrad2)"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 970,-10 C 620,220 440,420 570,690 C 700,960 370,1020 220,1090"
+              stroke="url(#ribbonGrad2)"
+              strokeWidth="1.5"
+              strokeOpacity="0.35"
+              strokeLinecap="round"
+            />
+          </svg>
         </div>
       </div>
 
-      {/* Top Floating Controls */}
-      <div
-        className="absolute top-6 right-6 z-30 flex items-center gap-3"
-        onClick={(e) => e.stopPropagation()}
-      >
+      {/* Top Right Subtle Audio Controls */}
+      <div className="absolute top-7 right-8 z-30 flex items-center gap-3">
         <button
           onClick={() => setIsMuted(!isMuted)}
-          className="p-2.5 rounded-full bg-white/85 hover:bg-white text-slate-600 hover:text-slate-900 border border-slate-200/80 shadow-xs backdrop-blur-md transition-all active:scale-95"
+          className="p-2.5 rounded-full bg-white/70 hover:bg-white text-slate-500 hover:text-slate-800 border border-white/80 shadow-2xs backdrop-blur-md transition-all active:scale-95"
           title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
           aria-label="Toggle Audio"
         >
           {isMuted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4 text-[#004F45]" />}
         </button>
-
-        <button
-          onClick={handleEnterWorkspace}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/90 hover:bg-white text-xs font-semibold text-slate-700 hover:text-slate-900 border border-slate-200/80 shadow-xs backdrop-blur-md transition-all hover:shadow-sm active:scale-95 group"
-        >
-          <span>Skip</span>
-          <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 group-hover:translate-x-0.5 transition-transform" />
-        </button>
       </div>
 
-      {/* Main Hero Container */}
-      <div className="relative z-20 flex flex-col items-center justify-center max-w-4xl w-full px-6 text-center">
-        
-        {/* HERO LOGO: Clean, crisp, with subtle translucent aura so the ECG glows through */}
-        <div className="relative p-6 sm:p-8 rounded-3xl bg-white/60 backdrop-blur-xs border border-white/60 shadow-xs transform transition-all duration-700 ease-out scale-100 hover:scale-[1.01]">
-          <MedPassLogo
-            size="hero"
-            glow={false}
-            className="justify-center"
-          />
-        </div>
-
-        {/* Minimal, Tasteful Status & Entry CTA */}
+      {/* ========================================================= */}
+      {/* 2. CENTRAL HERO CONTENT: FROSTED GLASSMORPHIC CARD */}
+      {/* ========================================================= */}
+      <main className="relative z-20 max-w-xl w-full px-6 flex flex-col items-center text-center">
         <div
-          className={`mt-8 flex flex-col items-center gap-5 transition-all duration-700 ease-out ${
-            showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+          className={`w-full p-8 sm:p-12 rounded-[32px] bg-white/75 backdrop-blur-xl border border-white/90 shadow-premium-medical transform transition-all duration-700 ease-out ${
+            isLoaded ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-5 scale-[0.98]'
           }`}
         >
-          {/* Refined Medical Architecture Badge with Live Vital Pulse */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/95 border border-slate-200/90 shadow-2xs text-xs font-medium text-slate-600 backdrop-blur-md">
-            <Activity className="w-3.5 h-3.5 text-[#00A87D] animate-pulse" />
-            <span className="font-semibold text-[#004F45]">Active Telemetry Link</span>
-            <span className="text-slate-300">•</span>
-            <span>Zero-Residual RAM</span>
-            <span className="text-slate-300">•</span>
-            <span className="inline-flex items-center gap-1 text-[#004F45] font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#00A87D]" />
-              ECC-256
-            </span>
+          {/* Subtle Top Status Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#004F45]/[0.06] text-[#004F45] border border-[#004F45]/15 text-[11px] font-semibold tracking-wide mb-6">
+            <span className="w-2 h-2 rounded-full bg-[#00A87D] animate-pulse" />
+            <span>Decentralized Healthcare Intelligence</span>
           </div>
 
-          {/* Clean "Enter Workspace" Button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEnterWorkspace();
-            }}
-            className="mt-1 flex items-center gap-2.5 px-7 py-3 rounded-full bg-[#004F45] hover:bg-[#003831] text-white text-sm font-semibold tracking-wide shadow-md hover:shadow-lg transition-all hover:scale-102 active:scale-98 group"
-          >
-            <span>Enter Clinical Reader</span>
-            <ArrowRight className="w-4 h-4 text-emerald-300 group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-      </div>
+          {/* Prominent MedPass Clinical Reader Logo with Medical Cross */}
+          <div className="flex justify-center mb-5">
+            <MedPassLogo
+              size="xl"
+              showSubtitle={true}
+              glow={false}
+              className="justify-center"
+            />
+          </div>
 
-      {/* Hairline Bottom Progress Bar */}
-      <div className="absolute bottom-0 inset-x-0 h-1 bg-slate-200/50 z-30">
+          {/* Minimal, Elegant & Value-Driven Typography */}
+          <p className="text-slate-600 text-sm sm:text-base font-normal leading-relaxed max-w-md mx-auto mb-9">
+            Zero-residual ephemeral health records engineered for instantaneous triage, clinical precision, and patient privacy.
+          </p>
+
+          {/* ========================================================= */}
+          {/* 3. SINGLE, FRICTIONLESS, BEAUTIFULLY STYLED CTA BUTTON */}
+          {/* ========================================================= */}
+          <div className="flex justify-center">
+            <button
+              onClick={handleEnterWorkspace}
+              autoFocus
+              className="relative group px-8 py-3.5 rounded-full bg-[#004F45] hover:bg-[#003831] text-white text-sm font-semibold tracking-wide shadow-md hover:shadow-[0_12px_28px_-6px_rgba(0,168,125,0.45)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2.5 focus:outline-none focus:ring-2 focus:ring-[#00A87D] focus:ring-offset-2"
+            >
+              <span>Enter Clinical Reader</span>
+              <ArrowRight className="w-4 h-4 text-emerald-300 group-hover:translate-x-1 transition-transform duration-300" />
+            </button>
+          </div>
+        </div>
+
+        {/* Minimal Bottom Security Credential */}
         <div
-          className="h-full bg-gradient-to-r from-[#00A87D] to-[#004F45] transition-all duration-75 ease-out"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
+          className={`mt-6 flex items-center justify-center gap-1.5 text-xs text-slate-500 font-medium tracking-wide transition-opacity duration-700 delay-200 ${
+            isLoaded ? 'opacity-70' : 'opacity-0'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[#00A87D]" />
+          <span>RAM-Only Ephemeral Architecture • Zero Data Stored On-Device</span>
+        </div>
+      </main>
     </div>
   );
 };

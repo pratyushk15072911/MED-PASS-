@@ -39,6 +39,7 @@ import { AudioFeedbackModal } from './components/modals/AudioFeedbackModal';
 import { OnboardingFlowModal } from './components/onboarding/OnboardingFlowModal';
 import { PatientLoginRegisterModal } from './components/auth/PatientLoginRegisterModal';
 import { EntryAnimationOverlay } from './components/entry/EntryAnimationOverlay';
+import { TouristGuideChatbot } from './components/chat/TouristGuideChatbot';
 
 export const App: React.FC = () => {
   // Entry Animation on Opening Application
@@ -183,6 +184,7 @@ export const App: React.FC = () => {
         currentPatient={currentPatient}
         allPatients={allPatients}
         onSelectPatient={setCurrentPatient}
+        onUpdatePatient={handleSavePatientProfile}
         sessionTimeLeft={sessionTimeLeft}
         onResetSession={handleResetSession}
         onOpenAddModal={() => setIsAddRecordOpen(true)}
@@ -230,6 +232,7 @@ export const App: React.FC = () => {
             patient={currentPatient}
             allPatients={allPatients}
             onSelectPatient={setCurrentPatient}
+            onUpdatePatient={handleSavePatientProfile}
             medications={medications}
             allergies={allergies}
             documents={documents}
@@ -257,25 +260,12 @@ export const App: React.FC = () => {
             patient={currentPatient}
             allPatients={allPatients}
             onSelectPatient={setCurrentPatient}
-            onSavePatientProfile={handleSavePatientProfile}
             medications={medications}
             allergies={allergies}
             documents={documents}
             sessionCode={sessionCode}
             onRegenerateCode={handleRegenerateCode}
-            onOpenQRModal={() => setIsQRModalOpen(true)}
-            onOpenEmergencyCard={() => setIsEmergencyCardOpen(true)}
-            onOpenAddModal={() => setIsAddRecordOpen(true)}
-            onOpenDocument={(doc) => setSelectedDocument(doc)}
-            onViewAllMeds={() => setCurrentScreen('active-medications')}
-            onViewAllAllergies={() => setCurrentScreen('allergies-warnings')}
-            onViewAllDocs={() => setCurrentScreen('document-digitization')}
             audioNotes={audioNotes}
-            onOpenAudioModal={(tab) => {
-              if (tab) setAudioModalTab(tab);
-              setIsAudioModalOpen(true);
-            }}
-            onOpenOnboarding={() => setIsOnboardingModalOpen(true)}
           />
         )}
 
