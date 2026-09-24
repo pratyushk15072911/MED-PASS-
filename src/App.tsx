@@ -8,6 +8,7 @@ import {
   ClinicalDocument,
   AuditLogEvent,
   VitalRecord,
+  PastVitalReading,
   AudioFeedbackNote,
 } from './types';
 import {
@@ -59,8 +60,19 @@ export const App: React.FC = () => {
   const [history, setHistory] = useState<MedicationHistoryItem[]>(MEDICATION_HISTORY);
   const [documents, setDocuments] = useState<ClinicalDocument[]>(CLINICAL_DOCUMENTS);
   const [auditLogs, setAuditLogs] = useState<AuditLogEvent[]>(AUDIT_LOGS);
-  const [vitals] = useState<VitalRecord>(INITIAL_VITALS);
+  const [vitals, setVitals] = useState<VitalRecord>(INITIAL_VITALS);
   const [audioNotes, setAudioNotes] = useState<AudioFeedbackNote[]>(INITIAL_AUDIO_FEEDBACK);
+
+  const handleAddVitalReading = (newReading: PastVitalReading) => {
+    setVitals((prev) => ({
+      ...prev,
+      bloodPressure: newReading.bloodPressure,
+      heartRate: newReading.heartRate,
+      bpStatus: newReading.bpStatus === 'Caution' ? 'Elevated' : 'Stable',
+      lastCheckedDate: newReading.lastCheckedDate || newReading.timestamp,
+      pastReadings: [newReading, ...(prev.pastReadings || [])],
+    }));
+  };
 
   // CDSS Alert State
   const [hasContraindication, setHasContraindication] = useState(true);
@@ -219,6 +231,7 @@ export const App: React.FC = () => {
             onOpenDocument={(doc) => setSelectedDocument(doc)}
             onNavigateSection={handleNavigateSection}
             onAddRecord={() => setIsAddRecordOpen(true)}
+            onAddVitalReading={handleAddVitalReading}
             audioNotes={audioNotes}
             onOpenAudioModal={(tab) => {
               if (tab) setAudioModalTab(tab);
@@ -237,6 +250,8 @@ export const App: React.FC = () => {
             allergies={allergies}
             documents={documents}
             auditLogs={auditLogs}
+            vitals={vitals}
+            onAddVitalReading={handleAddVitalReading}
             onOpenAddModal={() => setIsAddRecordOpen(true)}
             onOpenDocument={(doc) => setSelectedDocument(doc)}
             onOpenQRModal={() => setIsQRModalOpen(true)}

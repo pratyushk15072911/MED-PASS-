@@ -6,11 +6,13 @@ import {
   Allergy,
   ClinicalDocument,
   VitalRecord,
+  PastVitalReading,
   AudioFeedbackNote,
 } from '../../types';
 import { MedPassLogo, MedPassCrossIcon } from '../brand/MedPassLogo';
 import { CaduceusSymbol } from '../brand/CaduceusSymbol';
 import { SuperCrucialHUD } from '../clinical/SuperCrucialHUD';
+import { PastBloodPressureHeartRateCard } from '../clinical/PastBloodPressureHeartRateCard';
 import { AudioPlayerWidget } from '../audio/AudioPlayerWidget';
 import {
   AlertTriangle,
@@ -32,6 +34,7 @@ import {
   FileSpreadsheet,
   Info,
   Maximize2,
+  Minimize2,
   Sparkles,
   Volume2,
   Mic,
@@ -53,6 +56,7 @@ interface DoctorClinicalDashboardProps {
   onOpenDocument: (doc: ClinicalDocument) => void;
   onNavigateSection: (sectionId: string) => void;
   onAddRecord: () => void;
+  onAddVitalReading?: (newReading: PastVitalReading) => void;
   audioNotes?: AudioFeedbackNote[];
   onOpenAudioModal?: (tab?: 'summary' | 'doctor-feedback' | 'vault') => void;
 }
@@ -72,19 +76,35 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
   onOpenDocument,
   onNavigateSection,
   onAddRecord,
+  onAddVitalReading,
   audioNotes = [],
   onOpenAudioModal,
 }) => {
-  // Collapse state for each section
+  // Collapse state for each section - default to true so doctor portal starts completely collapsed
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({
-    allergies: false,
-    medications: false,
-    history: false,
-    chronic: false,
-    care: false,
-    vitals: false,
-    vault: false,
+    allergies: true,
+    medications: true,
+    history: true,
+    chronic: true,
+    care: true,
+    vitals: true,
+    vault: true,
   });
+
+  const areAllCollapsed = Object.values(collapsedSections).every(Boolean);
+
+  const toggleAllSections = () => {
+    const nextState = !areAllCollapsed;
+    setCollapsedSections({
+      allergies: nextState,
+      medications: nextState,
+      history: nextState,
+      chronic: nextState,
+      care: nextState,
+      vitals: nextState,
+      vault: nextState,
+    });
+  };
 
   const [activeQuickTab, setActiveQuickTab] = useState<'dashboard' | 'vitals' | 'medications' | 'timeline' | 'search'>(
     'dashboard'
@@ -162,26 +182,51 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {/* Master Expand / Collapse All Sections Toggle */}
+            <button
+              type="button"
+              onClick={toggleAllSections}
+              className="h-9 inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-[#004f45] border border-[#bec9c5] px-3.5 rounded-lg text-xs font-bold shadow-2xs transition-all cursor-pointer"
+              title={areAllCollapsed ? 'Expand all clinical sections' : 'Collapse all clinical sections'}
+            >
+              {areAllCollapsed ? (
+                <>
+                  <Maximize2 className="w-3.5 h-3.5 shrink-0 -translate-y-px" />
+                  <span>Expand All</span>
+                </>
+              ) : (
+                <>
+                  <Minimize2 className="w-3.5 h-3.5 shrink-0 -translate-y-px" />
+                  <span>Collapse All</span>
+                </>
+              )}
+            </button>
+
             {/* Audio Feedback Button */}
             <button
+              type="button"
               onClick={() => onOpenAudioModal?.('doctor-feedback')}
-              className="bg-[#e6f6ff] hover:bg-[#c9e7f7] text-[#004f45] border border-[#004f45]/30 px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-2 shadow-2xs transition-all"
+              className="h-9 inline-flex items-center gap-2 bg-[#e6f6ff] hover:bg-[#c9e7f7] text-[#004f45] border border-[#004f45]/30 px-3.5 rounded-lg text-xs font-bold shadow-2xs transition-all cursor-pointer"
               title="Record Doctor Voice Feedback or Listen to Audio Summary"
             >
-              <Mic className="w-3.5 h-3.5 text-[#004f45]" />
+              <Mic className="w-3.5 h-3.5 text-[#004f45] shrink-0 -translate-y-px" />
               <span className="hidden sm:inline">Doctor Audio Feedback</span>
             </button>
 
-            <div className="bg-[#e6f6ff] border border-[#c9e7f7] px-3.5 py-1.5 rounded-lg flex items-center gap-2 text-xs">
-              <span className="w-2 h-2 rounded-full bg-[#10b981] animate-ping"></span>
-              <span className="text-[#004f45] font-bold">Time Left: {formatTimer(sessionTimeLeft)}</span>
+            {/* Session Timer Badge with clean aligned Clock icon */}
+            <div className="h-9 inline-flex items-center gap-2 bg-[#e6f6ff] border border-[#c9e7f7] px-3.5 rounded-lg text-xs text-[#004f45]">
+              <Clock className="w-3.5 h-3.5 text-[#004f45] shrink-0 -translate-y-px" />
+              <span className="font-bold">Time Left: {formatTimer(sessionTimeLeft)}</span>
             </div>
+
+            {/* Finish Visit & Log Out Button with optically centered Lock logo */}
             <button
+              type="button"
               onClick={onCompleteSession}
-              className="bg-[#ba1a1a] hover:bg-[#93000a] text-white px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-xs transition-colors"
+              className="h-9 inline-flex items-center gap-2 bg-[#ba1a1a] hover:bg-[#93000a] text-white px-4 rounded-lg text-xs font-bold uppercase tracking-wider shadow-xs transition-colors cursor-pointer"
             >
-              <Lock className="w-3.5 h-3.5" />
+              <Lock className="w-3.5 h-3.5 shrink-0 -translate-y-0.5" />
               <span>Finish Visit & Log Out</span>
             </button>
           </div>
@@ -633,88 +678,76 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
 
           {/* Right Column (5 of 12 cols) */}
           <div className="lg:col-span-5 flex flex-col gap-6">
-            {/* 1. Vital Trends */}
-            <section
-              id="section-vitals"
-              className="bg-[#ffffff] border border-[#bec9c5] rounded-xl p-4 shadow-2xs transition-all"
-            >
-              <div className="flex items-center justify-between mb-3 border-b border-[#c9e7f7] pb-2.5">
-                <h3 className="font-serif font-bold text-base text-[#001f2a] flex items-center gap-2">
-                  <span className="p-1 bg-[#e6f6ff] text-[#004f45] rounded-md">
-                    <Activity className="w-4 h-4" />
-                  </span>
-                  Vital Trends
-                </h3>
-                <button
-                  onClick={() => toggleSection('vitals')}
-                  className="flex items-center gap-1 text-[#004f45] hover:text-[#001f2a] text-xs font-semibold uppercase tracking-wider transition-colors"
-                >
-                  {collapsedSections.vitals ? (
-                    <>
-                      <span>Detailed View</span>
-                      <Maximize2 className="w-3.5 h-3.5" />
-                    </>
-                  ) : (
-                    <>
-                      <span>Close View</span>
-                      <ChevronUp className="w-3.5 h-3.5" />
-                    </>
-                  )}
-                </button>
-              </div>
+            {/* 1. Past Recorded Blood Pressure & Heart Beat Vitals */}
+            <div id="section-vitals" className="flex flex-col gap-4">
+              <PastBloodPressureHeartRateCard
+                patient={patient}
+                pastReadings={vitals.pastReadings || []}
+                onAddReading={onAddVitalReading}
+              />
 
-              {!collapsedSections.vitals && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* BP Card */}
-                  <div className="bg-[#f4faff] border border-[#c9e7f7] rounded-xl p-3 flex flex-col justify-between hover:border-[#004f45] transition-colors">
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-[11px] font-bold text-[#546067] uppercase tracking-wider">
-                        Blood Pressure
-                      </span>
-                      <span className="bg-[#10b981]/15 text-[#047857] text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">
-                        {vitals.bpStatus}
-                      </span>
-                    </div>
-                    <div className="font-serif text-2xl font-bold text-[#001f2a] mb-1">{vitals.bloodPressure}</div>
-                    <div className="text-[10px] text-[#546067] mb-2 font-mono">Resting mmHg • 7-day Avg</div>
-                    <div className="h-9 w-full">
-                      <svg className="w-full h-full" viewBox="0 0 100 30">
-                        <path
-                          className="sparkline-green"
-                          d="M0,20 L10,18 L20,22 L30,15 L40,19 L50,10 L60,12 L70,20 L80,18 L90,22 L100,15"
-                        />
-                        <path
-                          className="sparkline-area-green"
-                          d="M0,30 L0,20 L10,18 L20,22 L30,15 L40,19 L50,10 L60,12 L70,20 L80,18 L90,22 L100,15 L100,30 Z"
-                        />
-                      </svg>
-                    </div>
+              {/* Complementary HbA1c & Metabolic Card */}
+              <div className="bg-[#ffffff] border border-[#bec9c5] rounded-xl p-4 shadow-2xs">
+                <div className="flex items-center justify-between mb-3 border-b border-[#c9e7f7] pb-2">
+                  <div className="flex items-center gap-2">
+                    <span className="p-1 bg-[#e6f6ff] text-[#004f45] rounded-md">
+                      <Activity className="w-4 h-4" />
+                    </span>
+                    <h3 className="font-serif font-bold text-sm text-[#001f2a]">
+                      Metabolic & Glucose Lab Marker
+                    </h3>
                   </div>
-
-                  {/* HbA1c Card */}
-                  <div className="bg-[#f4faff] border border-[#c9e7f7] rounded-xl p-3 flex flex-col justify-between hover:border-[#004f45] transition-colors">
-                    <div className="flex justify-between items-start mb-2">
-                      <span className="text-[11px] font-bold text-[#546067] uppercase tracking-wider">HbA1c</span>
-                      <span className="bg-[#10b981]/15 text-[#047857] text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">
-                        {vitals.hba1cStatus}
-                      </span>
-                    </div>
-                    <div className="font-serif text-2xl font-bold text-[#001f2a] mb-1">{vitals.hba1c}</div>
-                    <div className="text-[10px] text-[#546067] mb-2 font-mono">Target: &lt;6.5% for T2D</div>
-                    <div className="h-9 w-full flex flex-col justify-end">
-                      <div className="w-full h-2 bg-[#c9e7f7] rounded-full relative overflow-hidden">
-                        <div className="h-full bg-[#10b981] rounded-full" style={{ width: '42%' }}></div>
-                      </div>
-                      <div className="flex justify-between text-[9px] text-[#546067] mt-1 font-mono">
-                        <span>4.0%</span>
-                        <span className="font-bold text-[#047857]">5.8% (Good)</span>
-                        <span>10.0%</span>
-                      </div>
-                    </div>
+                  <div className="flex items-center gap-2">
+                    <span className="bg-[#10b981]/15 text-[#047857] text-[10px] px-2 py-0.5 rounded-full font-bold uppercase font-mono">
+                      HbA1c {vitals.hba1cStatus}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleSection('vitals')}
+                      className="flex items-center gap-1 text-[#004f45] hover:text-[#001f2a] text-xs font-semibold uppercase tracking-wider transition-colors ml-1 cursor-pointer"
+                      title={collapsedSections.vitals ? 'Expand metabolic marker' : 'Collapse metabolic marker'}
+                    >
+                      {collapsedSections.vitals ? (
+                        <>
+                          <span>Expand</span>
+                          <ChevronDown className="w-4 h-4" />
+                        </>
+                      ) : (
+                        <>
+                          <span>Collapse</span>
+                          <ChevronUp className="w-4 h-4" />
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
-              )}
-            </section>
+
+                {!collapsedSections.vitals && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                    <div>
+                      <span className="text-[11px] font-bold text-[#546067] uppercase tracking-wider block">
+                        Glycated Hemoglobin (HbA1c)
+                      </span>
+                      <div className="font-serif text-2xl font-bold text-[#001f2a] mt-0.5">{vitals.hba1c}</div>
+                      <div className="text-[10px] text-[#546067] font-mono mt-0.5">
+                        Target &lt;6.5% for T2D management • Verified Lab Record
+                      </div>
+                    </div>
+
+                    <div className="w-full flex flex-col justify-end bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                      <div className="w-full h-2.5 bg-[#c9e7f7] rounded-full relative overflow-hidden">
+                        <div className="h-full bg-[#10b981] rounded-full" style={{ width: '42%' }}></div>
+                      </div>
+                      <div className="flex justify-between text-[9px] text-[#546067] mt-1.5 font-mono">
+                        <span>4.0% Optimal</span>
+                        <span className="font-bold text-[#047857]">5.8% (Well Managed)</span>
+                        <span>10.0% High Risk</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
 
             {/* 2. Provenance Vault */}
             <section
@@ -831,6 +864,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
         <button
           onClick={() => {
             setActiveQuickTab('vitals');
+            setCollapsedSections((prev) => ({ ...prev, vitals: false }));
             onNavigateSection('section-vitals');
           }}
           className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
@@ -846,6 +880,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
         <button
           onClick={() => {
             setActiveQuickTab('medications');
+            setCollapsedSections((prev) => ({ ...prev, medications: false }));
             onNavigateSection('section-medications');
           }}
           className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
@@ -861,6 +896,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
         <button
           onClick={() => {
             setActiveQuickTab('timeline');
+            setCollapsedSections((prev) => ({ ...prev, history: false }));
             onNavigateSection('section-timeline');
           }}
           className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${

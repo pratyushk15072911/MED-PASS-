@@ -102,6 +102,23 @@ export interface AuditLogEvent {
   isEmergency?: boolean;
 }
 
+export interface PastVitalReading {
+  id: string;
+  patientId: string;
+  timestamp: string;
+  date: string;
+  time: string;
+  lastCheckedDate?: string;
+  bloodPressure: string;
+  systolic: number;
+  diastolic: number;
+  heartRate: number; // Heart beat recorded in bpm
+  bpStatus: 'Optimal' | 'Normal' | 'Elevated' | 'Caution';
+  hrStatus: 'Normal' | 'Resting' | 'Elevated' | 'Athletic';
+  source: string;
+  context?: string;
+}
+
 export interface VitalRecord {
   bloodPressure: string;
   bpStatus: 'Stable' | 'Elevated' | 'Low';
@@ -111,6 +128,8 @@ export interface VitalRecord {
   spO2: number;
   weight: string;
   temperature: string;
+  lastCheckedDate?: string;
+  pastReadings?: PastVitalReading[];
 }
 
 export interface AudioFeedbackNote {

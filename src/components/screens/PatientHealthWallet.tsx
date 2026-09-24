@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { PatientProfile, Medication, Allergy, ClinicalDocument, AuditLogEvent } from '../../types';
+import { PatientProfile, Medication, Allergy, ClinicalDocument, AuditLogEvent, VitalRecord, PastVitalReading } from '../../types';
 import { MedPassLogo, MedPassCrossIcon } from '../brand/MedPassLogo';
 import { CaduceusSymbol } from '../brand/CaduceusSymbol';
+import { PastBloodPressureHeartRateCard } from '../clinical/PastBloodPressureHeartRateCard';
 import {
   Shield,
   Smartphone,
@@ -35,6 +36,8 @@ interface PatientHealthWalletProps {
   allergies: Allergy[];
   documents: ClinicalDocument[];
   auditLogs: AuditLogEvent[];
+  vitals?: VitalRecord;
+  onAddVitalReading?: (newReading: PastVitalReading) => void;
   onOpenAddModal: () => void;
   onOpenDocument: (doc: ClinicalDocument) => void;
   onOpenQRModal: () => void;
@@ -58,6 +61,8 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
   allergies,
   documents,
   auditLogs,
+  vitals,
+  onAddVitalReading,
   onOpenAddModal,
   onOpenDocument,
   onOpenQRModal,
@@ -466,6 +471,15 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
             </table>
           </div>
         </div>
+
+        {/* Past Recorded Blood Pressure & Heart Beat Vitals */}
+        {vitals && (
+          <PastBloodPressureHeartRateCard
+            patient={patient}
+            pastReadings={vitals.pastReadings || []}
+            onAddReading={onAddVitalReading}
+          />
+        )}
 
         {/* Recent Doctor Visits & Privacy Log */}
         <div className="bg-[#ffffff] border border-[#bec9c5] rounded-2xl p-5 shadow-xs">

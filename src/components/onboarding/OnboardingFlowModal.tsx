@@ -242,11 +242,11 @@ export const OnboardingFlowModal: React.FC<OnboardingFlowModalProps> = ({
 
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
                   <div className="p-2 bg-white rounded-lg border border-[#bec9c5]">
-                    <span className="text-[10px] text-[#546067] uppercase font-bold block">Blood Pressure</span>
+                    <span className="text-[10px] text-[#546067] uppercase font-bold block">Recorded BP</span>
                     <span className="font-mono font-bold text-[#004f45]">120/80</span>
                   </div>
                   <div className="p-2 bg-white rounded-lg border border-[#bec9c5]">
-                    <span className="text-[10px] text-[#546067] uppercase font-bold block">Heart Rate</span>
+                    <span className="text-[10px] text-[#546067] uppercase font-bold block">Heart Beat</span>
                     <span className="font-mono font-bold text-[#004f45]">72 bpm</span>
                   </div>
                   <div className="p-2 bg-white rounded-lg border border-[#bec9c5]">

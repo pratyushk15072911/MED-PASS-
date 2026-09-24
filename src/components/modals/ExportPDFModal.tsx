@@ -81,7 +81,7 @@ export const ExportPDFModal: React.FC<ExportPDFModalProps> = ({
               <strong>Primary MD:</strong> {patient.primaryDoctor.name}
             </div>
             <div>
-              <strong>Vitals (BP/HbA1c):</strong> {vitals.bloodPressure} / {vitals.hba1c}
+              <strong>Vitals (BP/HbA1c):</strong> {vitals.bloodPressure} / {vitals.hba1c} (Checked: {vitals.lastCheckedDate || 'Sep 24, 2026'})
             </div>
           </div>
 

@@ -44,7 +44,7 @@ export const SuperCrucialHUD: React.FC<SuperCrucialHUDProps> = ({
   hasContraindication,
   onViewAlternatives,
 }) => {
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
+  const [isCollapsed, setIsCollapsed] = useState<boolean>(true);
   const [hudViewMode, setHudViewMode] = useState<'high-acuity-hud' | 'standard'>('high-acuity-hud');
   const [showRedactedDrawer, setShowRedactedDrawer] = useState(false);
   const [pulseCount, setPulseCount] = useState(72);
@@ -232,25 +232,25 @@ export const SuperCrucialHUD: React.FC<SuperCrucialHUDProps> = ({
             <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
               <button
                 onClick={() => setHudViewMode('high-acuity-hud')}
-                className={`px-3 py-1 rounded-md text-[11px] font-bold transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1 rounded-md text-[11px] font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer ${
                   hudViewMode === 'high-acuity-hud'
                     ? 'bg-white text-[#004f45] shadow-xs border border-slate-200/60'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Zap className="w-3 h-3 text-amber-500" />
+                <Zap className="w-3 h-3 text-amber-500 shrink-0 -translate-y-px" />
                 <span>Card Summary</span>
               </button>
 
               <button
                 onClick={() => setHudViewMode('standard')}
-                className={`px-3 py-1 rounded-md text-[11px] font-bold transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1 rounded-md text-[11px] font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer ${
                   hudViewMode === 'standard'
                     ? 'bg-white text-[#004f45] shadow-xs border border-slate-200/60'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
-                <Activity className="w-3 h-3 text-[#004f45]" />
+                <Activity className="w-3 h-3 text-[#004f45] shrink-0 -translate-y-px" />
                 <span>Itemized Table</span>
               </button>
             </div>
@@ -259,7 +259,7 @@ export const SuperCrucialHUD: React.FC<SuperCrucialHUDProps> = ({
           {/* Expand/Collapse Button */}
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer ${
               isCollapsed
                 ? 'bg-[#004f45] hover:bg-[#003831] text-white shadow-xs'
                 : 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs'
@@ -267,15 +267,15 @@ export const SuperCrucialHUD: React.FC<SuperCrucialHUDProps> = ({
           >
             {isCollapsed ? (
               <>
-                <Maximize2 className="w-3.5 h-3.5" />
+                <Maximize2 className="w-3.5 h-3.5 shrink-0 -translate-y-px" />
                 <span>Show Summary</span>
-                <ChevronDown className="w-3.5 h-3.5" />
+                <ChevronDown className="w-3.5 h-3.5 shrink-0 -translate-y-px" />
               </>
             ) : (
               <>
-                <Minimize2 className="w-3.5 h-3.5" />
+                <Minimize2 className="w-3.5 h-3.5 shrink-0 -translate-y-px" />
                 <span>Hide Summary</span>
-                <ChevronUp className="w-3.5 h-3.5" />
+                <ChevronUp className="w-3.5 h-3.5 shrink-0 -translate-y-px" />
               </>
             )}
           </button>
@@ -510,10 +510,10 @@ export const SuperCrucialHUD: React.FC<SuperCrucialHUDProps> = ({
           </div>
 
           {/* ========================================================= */}
-          {/* SECTION B: 4 HIGH-CLARITY CARDS (SUMMARY MODE) */}
+          {/* SECTION B: 3 HIGH-CLARITY CARDS (SUMMARY MODE) */}
           {/* ========================================================= */}
           {hudViewMode === 'high-acuity-hud' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pt-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
               
               {/* CARD 1: SEVERE WARNINGS & BLOOD TYPE */}
               <div className="bg-white border border-rose-200/90 rounded-xl p-4 shadow-2xs flex flex-col justify-between relative overflow-hidden">
@@ -521,8 +521,8 @@ export const SuperCrucialHUD: React.FC<SuperCrucialHUDProps> = ({
                 
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-1.5 text-rose-800 font-bold text-xs uppercase tracking-wider">
-                      <ShieldAlert className="w-4 h-4 text-rose-600" />
+                    <div className="inline-flex items-center gap-2 text-rose-800 font-bold text-xs uppercase tracking-wider leading-none">
+                      <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
                       <span>Severe Warnings</span>
                     </div>
                     <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -558,61 +558,7 @@ export const SuperCrucialHUD: React.FC<SuperCrucialHUDProps> = ({
                 </div>
               </div>
 
-              {/* CARD 2: HEMODYNAMICS & VITALS */}
-              <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-col justify-between relative overflow-hidden">
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#00A87D] to-[#004f45]" />
-                
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-1.5 text-slate-800 font-bold text-xs uppercase tracking-wider">
-                      <HeartPulse className="w-4 h-4 text-[#00A87D]" />
-                      <span>Heart & Blood Pressure</span>
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                      Normal Rhythm
-                    </span>
-                  </div>
-
-                  {/* Clean Mini ECG Waveform Track */}
-                  <div className="h-10 bg-slate-50 rounded-lg border border-slate-200 flex items-center px-2 relative overflow-hidden mb-3">
-                    <svg className="w-full h-8 stroke-[#00A87D]" fill="none" viewBox="0 0 300 40">
-                      <path
-                        d="M0,20 L30,20 L40,20 L45,10 L50,30 L55,20 L70,20 L75,5 L80,35 L85,20 L100,20 L130,20 L140,20 L145,10 L150,30 L155,20 L170,20 L175,5 L180,35 L185,20 L200,20 L230,20 L240,20 L245,10 L250,30 L255,20 L270,20 L275,5 L280,35 L285,20 L300,20"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="opacity-90"
-                      />
-                    </svg>
-                    <div className="absolute right-2 top-1.5 text-[10px] text-emerald-800 font-bold bg-white/90 border border-slate-200 px-1.5 py-0.2 rounded shadow-2xs">
-                      {pulseCount} bpm
-                    </div>
-                  </div>
-
-                  {/* 3 Clean Stat Metrics */}
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="bg-slate-50 p-2 rounded-lg border border-slate-200/80">
-                      <span className="text-[10px] text-slate-500 font-medium block">Blood Press.</span>
-                      <strong className="text-xs text-slate-900 font-mono font-bold">{vitals.bloodPressure}</strong>
-                      <span className="text-[9px] text-slate-400 block">mmHg</span>
-                    </div>
-
-                    <div className="bg-slate-50 p-2 rounded-lg border border-slate-200/80">
-                      <span className="text-[10px] text-slate-500 font-medium block">Avg. Press.</span>
-                      <strong className="text-xs text-[#004f45] font-mono font-bold">{meanArterialPressure}</strong>
-                      <span className="text-[9px] text-slate-400 block">MAP</span>
-                    </div>
-
-                    <div className="bg-slate-50 p-2 rounded-lg border border-slate-200/80">
-                      <span className="text-[10px] text-slate-500 font-medium block">Pulse</span>
-                      <strong className="text-xs text-slate-900 font-mono font-bold">{pulseCount}</strong>
-                      <span className="text-[9px] text-slate-400 block">bpm</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* CARD 3: ACTIVE REGIMEN & DIAGNOSES */}
+              {/* CARD 2: ACTIVE REGIMEN & DIAGNOSES */}
               <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-3">

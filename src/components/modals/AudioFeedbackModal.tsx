@@ -164,8 +164,14 @@ export const AudioFeedbackModal: React.FC<AudioFeedbackModalProps> = ({
                   <span className="font-bold text-xs text-[#ba1a1a]">Penicillin</span>
                 </div>
                 <div className="p-3 bg-[#f4faff] border border-[#bec9c5] rounded-xl text-center">
-                  <span className="block text-[10px] text-[#546067] uppercase font-bold">Blood Pressure</span>
-                  <span className="font-mono text-sm font-bold text-[#004f45]">{vitals.bloodPressure}</span>
+                  <span className="block text-[10px] text-[#546067] uppercase font-bold">Recorded BP & Pulse</span>
+                  <span className="font-mono text-sm font-bold text-[#004f45] block">
+                    {vitals.bloodPressure}{' '}
+                    <span className="text-xs text-rose-600 font-semibold">• {vitals.heartRate} bpm</span>
+                  </span>
+                  <span className="block text-[10px] text-slate-500 font-medium mt-0.5">
+                    Checked: {vitals.lastCheckedDate || 'Sep 24, 2026'}
+                  </span>
                 </div>
                 <div className="p-3 bg-[#f4faff] border border-[#bec9c5] rounded-xl text-center">
                   <span className="block text-[10px] text-[#546067] uppercase font-bold">Active Meds</span>
