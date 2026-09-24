@@ -396,6 +396,12 @@ export const App: React.FC = () => {
           }}
         />
       )}
+
+      {/* Non-Medical Site Tourist Guide Chatbot */}
+      <TouristGuideChatbot
+        onNavigateScreen={setCurrentScreen}
+        onOpenEmergencyCard={() => setIsEmergencyCardOpen(true)}
+      />
     </div>
   );
 };
