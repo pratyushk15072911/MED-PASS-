@@ -140,11 +140,11 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
               className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-left transition-all text-xs focus:outline-none focus:ring-1 focus:ring-[#004f45]"
               title="Click to Switch Patient Vault"
             >
-              <div className="w-6 h-6 rounded-full bg-[#004f45] text-white flex items-center justify-center text-[11px] font-bold shrink-0 overflow-hidden">
+              <div className="w-6 h-6 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-[11px] font-bold shrink-0 overflow-hidden border border-slate-300">
                 {currentPatient.photoUrl ? (
                   <img src={currentPatient.photoUrl} alt={currentPatient.name} className="w-full h-full object-cover" />
                 ) : (
-                  currentPatient.name.charAt(0)
+                  <User className="w-3.5 h-3.5 text-slate-500" />
                 )}
               </div>
               <div className="flex flex-col leading-tight">
@@ -198,11 +198,11 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-[#004f45] text-white flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
+                        <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center text-xs font-bold shrink-0 overflow-hidden">
                           {patient.photoUrl ? (
                             <img src={patient.photoUrl} alt={patient.name} className="w-full h-full object-cover" />
                           ) : (
-                            patient.name.charAt(0)
+                            <User className="w-4 h-4 text-slate-500" />
                           )}
                         </div>
                         <div>

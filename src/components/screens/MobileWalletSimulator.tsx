@@ -1136,7 +1136,7 @@ export const MobileWalletSimulator: React.FC<MobileWalletSimulatorProps> = ({
                     {activePatient.photoUrl ? (
                       <img src={activePatient.photoUrl} alt={activePatient.name} className="w-full h-full object-cover" />
                     ) : (
-                      activePatient.name.charAt(0)
+                      <User className="w-6 h-6 text-emerald-100" />
                     )}
                   </div>
                   <div>

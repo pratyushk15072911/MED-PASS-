@@ -227,6 +227,7 @@ export const App: React.FC = () => {
             hasContraindication={hasContraindication}
             onAcknowledgeContraindication={() => setHasContraindication(false)}
             onViewAlternatives={() => setIsContraindicationOpen(true)}
+            onSelectAlternative={handleSelectAlternativeMed}
             onCompleteSession={handleCompleteSession}
             onOpenDocument={(doc) => setSelectedDocument(doc)}
             onNavigateSection={handleNavigateSection}
@@ -260,6 +261,7 @@ export const App: React.FC = () => {
             onViewAllAllergies={() => setCurrentScreen('allergies-warnings')}
             onViewAllLogs={() => setCurrentScreen('privacy-audit-logs')}
             onViewAllDocs={() => setCurrentScreen('document-digitization')}
+            onSelectAlternative={handleSelectAlternativeMed}
             sessionCode={sessionCode}
             onRegenerateCode={handleRegenerateCode}
             sessionSeconds={codeTimer}
@@ -300,8 +302,10 @@ export const App: React.FC = () => {
           <AllergiesWarningsView
             allergies={allergies}
             patient={currentPatient}
+            medications={medications}
             onAddAllergy={() => setIsAddRecordOpen(true)}
             onOpenContraindication={() => setIsContraindicationOpen(true)}
+            onSelectAlternative={handleSelectAlternativeMed}
             hasContraindication={hasContraindication}
           />
         )}

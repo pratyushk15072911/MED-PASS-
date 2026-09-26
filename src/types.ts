@@ -143,3 +143,32 @@ export interface AudioFeedbackNote {
   audioBlobUrl?: string;
   category: 'Visit Advice' | 'Allergy Caution' | 'Prescription Guidance' | 'Emergency Info';
 }
+
+export interface DrugSafetyCheckResult {
+  drugName: string;
+  isSafe: boolean;
+  status: 'BLOCKED' | 'CAUTION' | 'SAFE';
+  headline: string;
+  conflictAllergen?: string;
+  allergenSeverity?: 'Severe' | 'Moderate' | 'Mild';
+  summary: string;
+  clinicalExplanation: string;
+  safeAlternatives?: Array<{
+    name: string;
+    dosage?: string;
+    note: string;
+    actionLabel?: string;
+  }>;
+  intelFromSearch: {
+    drugClass: string;
+    activeIngredients: string;
+    commonIndications?: string;
+    mechanismOrRisks?: string;
+    contraindications?: string[];
+    groundingSources?: Array<{ title: string; url: string }>;
+  };
+  doctorGuidance?: string;
+  patientGuidance?: string;
+  checkedAt?: string;
+  patientName?: string;
+}

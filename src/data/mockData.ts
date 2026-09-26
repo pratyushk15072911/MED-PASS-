@@ -22,7 +22,7 @@ export const PATIENTS: PatientProfile[] = [
     bloodType: 'O-Negative',
     relation: 'Myself (Pratyush)',
     isOrganDonor: true,
-    photoUrl: pratyushPhoto,
+    photoUrl: undefined,
     emergencyContact: {
       name: 'Mary Kumar',
       phone: '+1 (555) 234-8901',
@@ -43,7 +43,7 @@ export const PATIENTS: PatientProfile[] = [
     bloodType: 'A-Positive',
     relation: 'Mom',
     isOrganDonor: false,
-    photoUrl: eleanorPhoto,
+    photoUrl: undefined,
     emergencyContact: {
       name: 'Pratyush Kumar',
       phone: '+1 (555) 432-1098',
@@ -64,7 +64,7 @@ export const PATIENTS: PatientProfile[] = [
     bloodType: 'O-Negative',
     relation: 'Emma',
     isOrganDonor: false,
-    photoUrl: emmaPhoto,
+    photoUrl: undefined,
     emergencyContact: {
       name: 'Pratyush Kumar',
       phone: '+1 (555) 432-1098',

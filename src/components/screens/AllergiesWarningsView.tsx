@@ -13,20 +13,26 @@ import {
   AlertCircle,
   FileWarning,
 } from 'lucide-react';
+import { Medication } from '../../types';
+import { DrugSafetyCheckpointPanel } from '../clinical/DrugSafetyCheckpointPanel';
 
 interface AllergiesWarningsViewProps {
   allergies: Allergy[];
   patient: PatientProfile;
+  medications?: Medication[];
   onAddAllergy: () => void;
   onOpenContraindication: () => void;
+  onSelectAlternative?: (altName: string, dosage: string) => void;
   hasContraindication: boolean;
 }
 
 export const AllergiesWarningsView: React.FC<AllergiesWarningsViewProps> = ({
   allergies,
   patient,
+  medications = [],
   onAddAllergy,
   onOpenContraindication,
+  onSelectAlternative,
   hasContraindication,
 }) => {
   const [filterSeverity, setFilterSeverity] = useState<'All' | 'Severe' | 'Moderate' | 'Mild'>('All');
@@ -202,6 +208,18 @@ export const AllergiesWarningsView: React.FC<AllergiesWarningsViewProps> = ({
             );
           })}
         </div>
+
+        {/* Drug Safety Checkpoint: Cross-Reactivity & Google Search Intel */}
+        <section id="allergies-drug-safety-checkpoint" className="mt-4">
+          <DrugSafetyCheckpointPanel
+            patient={patient}
+            allergies={allergies}
+            activeMedications={medications}
+            userRole="doctor"
+            onSelectAlternative={onSelectAlternative}
+            defaultDrug={hasContraindication ? 'Amoxicillin' : ''}
+          />
+        </section>
       </div>
     </div>
   );

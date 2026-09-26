@@ -24,8 +24,10 @@ import {
   Eye,
   Volume2,
   Camera,
+  User,
 } from 'lucide-react';
 import { UploadPatientPhotoModal } from '../modals/UploadPatientPhotoModal';
+import { DrugSafetyCheckpointPanel } from '../clinical/DrugSafetyCheckpointPanel';
 
 interface PatientHealthWalletProps {
   patient: PatientProfile;
@@ -46,6 +48,7 @@ interface PatientHealthWalletProps {
   onViewAllAllergies: () => void;
   onViewAllLogs: () => void;
   onViewAllDocs: () => void;
+  onSelectAlternative?: (altMedName: string, dosage: string) => void;
   sessionCode: string;
   onRegenerateCode: () => void;
   sessionSeconds: number;
@@ -71,6 +74,7 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
   onViewAllAllergies,
   onViewAllLogs,
   onViewAllDocs,
+  onSelectAlternative,
   sessionCode,
   onRegenerateCode,
   sessionSeconds,
@@ -107,7 +111,9 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span>{patient.name.charAt(0)}</span>
+                  <div className="w-full h-full bg-[#004f45] flex items-center justify-center text-white">
+                    <User className="w-7 h-7 text-emerald-100" />
+                  </div>
                 )}
 
                 {/* Hover overlay with Camera */}
@@ -398,6 +404,17 @@ export const PatientHealthWallet: React.FC<PatientHealthWalletProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Patient Drug Safety Checkpoint */}
+        <section id="section-patient-safety-checkpoint" className="w-full">
+          <DrugSafetyCheckpointPanel
+            patient={patient}
+            allergies={allergies}
+            activeMedications={medications}
+            userRole="patient"
+            onSelectAlternative={onSelectAlternative}
+          />
+        </section>
 
         {/* Recently Added Documents Table */}
         <div className="bg-[#ffffff] border border-[#bec9c5] rounded-2xl p-5 shadow-xs">

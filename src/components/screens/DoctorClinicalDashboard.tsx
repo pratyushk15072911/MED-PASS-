@@ -40,6 +40,7 @@ import {
   Mic,
   Download,
 } from 'lucide-react';
+import { DrugSafetyCheckpointPanel } from '../clinical/DrugSafetyCheckpointPanel';
 
 interface DoctorClinicalDashboardProps {
   patient: PatientProfile;
@@ -52,6 +53,7 @@ interface DoctorClinicalDashboardProps {
   hasContraindication: boolean;
   onAcknowledgeContraindication: () => void;
   onViewAlternatives: () => void;
+  onSelectAlternative?: (altMedName: string, dosage: string) => void;
   onCompleteSession: () => void;
   onOpenDocument: (doc: ClinicalDocument) => void;
   onNavigateSection: (sectionId: string) => void;
@@ -72,6 +74,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
   hasContraindication,
   onAcknowledgeContraindication,
   onViewAlternatives,
+  onSelectAlternative,
   onCompleteSession,
   onOpenDocument,
   onNavigateSection,
@@ -82,6 +85,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
 }) => {
   // Collapse state for each section - default to true so doctor portal starts completely collapsed
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({
+    safetyCheckpoint: false,
     allergies: true,
     medications: true,
     history: true,
@@ -96,6 +100,7 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
   const toggleAllSections = () => {
     const nextState = !areAllCollapsed;
     setCollapsedSections({
+      safetyCheckpoint: nextState,
       allergies: nextState,
       medications: nextState,
       history: nextState,
@@ -280,6 +285,18 @@ export const DoctorClinicalDashboard: React.FC<DoctorClinicalDashboardProps> = (
             </div>
           </div>
         )}
+
+        {/* Drug Safety Checkpoint: Cross-Reactivity & Google Search Intel Panel */}
+        <section id="section-drug-safety-checkpoint" className="w-full">
+          <DrugSafetyCheckpointPanel
+            patient={patient}
+            allergies={allergies}
+            activeMedications={medications}
+            userRole="doctor"
+            onSelectAlternative={onSelectAlternative}
+            defaultDrug={hasContraindication ? 'Amoxicillin' : ''}
+          />
+        </section>
 
         {/* Layout 2-Column Grid (60% / 40%) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
